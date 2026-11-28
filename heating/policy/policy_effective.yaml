@@ -48,7 +48,7 @@ template:
       - name: "kotel_effective_min_active_zones"
         unique_id: kotel_effective_min_active_zones
         state: >-
-          {% set configured = states('input_number.kotel_min_active_zones') | int(1) %}
+          {% set configured = states('input_number.kotel_min_active_zones') | int(2) %}
           {% set base = [configured, 1] | max %}
           {% set mode  = states('input_select.topny_rezim') %}
           {% if mode == 'Off' %}
