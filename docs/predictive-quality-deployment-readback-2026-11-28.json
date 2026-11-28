@@ -1,0 +1,1241 @@
+{
+  "readback": {
+    "automation.predictive_heating_samouceni_z_komfortniho_cyklu": {
+      "success": true,
+      "action": "get",
+      "automation_id": "automation.predictive_heating_samouceni_z_komfortniho_cyklu",
+      "config": {
+        "id": "predictive_heating_learning_cycle",
+        "alias": "Predictive Heating – samoučení z komfortního cyklu",
+        "description": "Shadow learning v2: učí rychlost pouze z nepřerušeného 30min komfortního okna v Auto, bez manuálu, podpory dané zóny, poruchy a zásahu Flow V4. Změna cíle, režimu či ztráta dat vzorek vyřadí. MAE/last_error jsou historický modelový surrogate, nikoli ověřená chyba předpovědi. Zapisuje jen PH helpery a log.",
+        "triggers": [
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.sklep_michal_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.prizemi_michal_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.prizemi_chodba_zachod_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.1p_jidelna_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.1p_kuchyn_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.1p_koupelna_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.1p_chodba_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.2p_mama_schedule_active",
+            "from": "off",
+            "to": "on"
+          }
+        ],
+        "conditions": [
+          {
+            "condition": "state",
+            "entity_id": "input_boolean.predictive_heating_enable",
+            "state": "on"
+          },
+          {
+            "condition": "state",
+            "entity_id": "input_boolean.predictive_heating_shadow_mode",
+            "state": "on"
+          }
+        ],
+        "actions": [
+          {
+            "delay": "00:00:02"
+          },
+          {
+            "variables": {
+              "zone": "{{ zone_map.get(trigger.entity_id,'') }}"
+            }
+          },
+          {
+            "variables": {
+              "temp_sensor": "{{ temp_map.get(zone,'') }}",
+              "comfort_helper": "{{ 'input_number.' ~ zone ~ '_last_comfort' }}",
+              "rate_helper": "{{ 'input_number.ph_' ~ zone ~ '_learned_rate' }}",
+              "bias_helper": "{{ 'input_number.ph_' ~ zone ~ '_bias_min' }}",
+              "error_helper": "{{ 'input_number.ph_' ~ zone ~ '_last_error' }}",
+              "samples_helper": "{{ 'input_number.ph_' ~ zone ~ '_samples' }}",
+              "delivery_helper": "{{ 'input_number.ph_' ~ zone ~ '_delivery_score' }}",
+              "demand_mean_sensor": "{{ 'sensor.ph_' ~ zone ~ '_demand_mean_30m' }}",
+              "mae_helper": "{{ 'input_number.ph_' ~ zone ~ '_mae' }}"
+            }
+          },
+          {
+            "variables": {
+              "schedule_entity": "{{ trigger.entity_id }}",
+              "manual_entity": "{{ 'input_boolean.' ~ zone ~ '_manual_override' }}",
+              "window_entity": "{{ 'binary_sensor.zona_' ~ zone ~ '_okno_otevrene' }}",
+              "zone_climate": "{{ 'climate.' ~ zone }}",
+              "sample_started_at": "{{ as_timestamp(now()) }}"
+            }
+          },
+          {
+            "variables": {
+              "start_temp": "{{ states(temp_sensor)|float(default=none) }}",
+              "target_temp": "{{ states(comfort_helper)|float(default=none) }}",
+              "old_rate": "{{ states(rate_helper)|float(1.5) }}",
+              "old_bias": "{{ states(bias_helper)|float(0) }}",
+              "old_samples": "{{ states(samples_helper)|int(0) }}",
+              "old_mae": "{{ states(mae_helper)|float(0) }}",
+              "out_temp": "{{ state_attr('weather.forecast_domov','temperature')|float(10) }}",
+              "wind": "{{ state_attr('weather.forecast_domov','wind_speed')|float(0) }}",
+              "cloud": "{{ state_attr('weather.forecast_domov','cloud_coverage')|float(50) }}"
+            }
+          },
+          {
+            "variables": {
+              "start_error": "{{ (start_temp-target_temp) if start_temp is number and target_temp is number else none }}",
+              "start_gap": "{{ (target_temp-start_temp) if start_temp is number and target_temp is number else none }}"
+            }
+          },
+          {
+            "variables": {
+              "model_lead": "{% if start_gap is number and start_gap > 0.2 and old_rate|float(0) > 0 and target_temp|float(99) <= 27 %}\n{% set base=(start_gap|float)/(old_rate|float)*60 %}\n{% set cold=1.30 if out_temp|float < 0 else 1.20 if out_temp|float < 5 else 1.10 if out_temp|float < 10 else 1.0 %}\n{% set windf=0.12 if wind|float >= 25 else 0.07 if wind|float >= 15 else 0.03 if wind|float >= 8 else 0 %}\n{% set sunf=-0.05 if cloud|float < 25 and out_temp|float > 5 else 0 %}\n{{ [[base*(cold+windf+sunf)+10+(old_bias|float),0]|max,180]|min }}\n{% else %}0{% endif %}"
+            }
+          },
+          {
+            "choose": [
+              {
+                "conditions": [
+                  "{{ start_error is number and target_temp is number and target_temp <= 27 }}"
+                ],
+                "sequence": [
+                  {
+                    "action": "logbook.log",
+                    "data": {
+                      "name": "Predictive Heating learning",
+                      "message": "{{ zone }} skutečný start rozvrhu: {{ start_temp|round(1) }} °C / cíl {{ target_temp|round(1) }} °C, deficit {{ start_error|round(1) }} °C; Shadow navrhl lead {{ model_lead|round(0)|int }} min.",
+                      "entity_id": "{{ error_helper }}"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "variables": {
+              "quality_entities": "{{ [schedule_entity, manual_entity, window_entity, comfort_helper, 'input_select.topny_rezim', 'input_boolean.topny_system_enable', 'input_boolean.heating_service_mode', 'input_select.heating_flow_state_v4', 'binary_sensor.heating_boiler_fault_clear', 'sensor.system_bus_status', 'input_boolean.predictive_heating_enable', 'input_boolean.predictive_heating_shadow_mode', 'binary_sensor.kotel_boost_active', 'input_select.topeni_hydraulicka_podpurna_zona'] }}"
+            }
+          },
+          {
+            "variables": {
+              "quality_stamps": "{% set ns=namespace(v=[]) %}{% for e in quality_entities %}{% set ns.v=ns.v+[as_timestamp(states[e].last_changed,0) if has_value(e) else 0] %}{% endfor %}{{ ns.v }}",
+              "clean_start": "{{ is_state(schedule_entity,'on') and is_state(manual_entity,'off') and is_state(window_entity,'off') and is_state('input_select.topny_rezim','Auto') and is_state('input_boolean.topny_system_enable','on') and is_state('input_boolean.heating_service_mode','off') and is_state('input_select.heating_flow_state_v4','NORMAL') and is_state('binary_sensor.heating_boiler_fault_clear','on') and is_state('sensor.system_bus_status','connected') and is_state('binary_sensor.kotel_boost_active','off') and has_value('input_select.topeni_hydraulicka_podpurna_zona') and states('input_select.topeni_hydraulicka_podpurna_zona') not in [zone, zone_climate] and has_value(zone_climate) and state_attr(zone_climate,'temperature') is number and ((state_attr(zone_climate,'temperature')|float)-(target_temp|float(99)))|abs <= 0.2 and schedule_entity in (state_attr('sensor.heating_schedule_windows','active_helpers') or []) and start_temp is number and target_temp is number and 5 <= start_temp <= 35 and 5 <= target_temp <= 27 and 0 not in quality_stamps }}"
+            }
+          },
+          {
+            "wait_template": "{% set ns=namespace(dirty=not clean_start) %}{% for e in quality_entities %}{% if not has_value(e) or as_timestamp(states[e].last_changed,0) != quality_stamps[loop.index0] %}{% set ns.dirty=true %}{% endif %}{% endfor %}{{ ns.dirty or not has_value(temp_sensor) or not has_value(zone_climate) or states(zone_climate) != 'heat' or state_attr(zone_climate,'temperature') is not number or ((state_attr(zone_climate,'temperature')|float(99))-(target_temp|float(0)))|abs > 0.2 or schedule_entity not in (state_attr('sensor.heating_schedule_windows','active_helpers') or []) }}",
+            "timeout": "00:30:00",
+            "continue_on_timeout": true,
+            "alias": "Invalidate interrupted or contaminated learning window"
+          },
+          {
+            "if": [
+              {
+                "condition": "template",
+                "value_template": "{{ wait.completed }}"
+              }
+            ],
+            "then": [
+              {
+                "action": "logbook.log",
+                "data": {
+                  "name": "Predictive Heating quality",
+                  "entity_id": "{{ rate_helper }}",
+                  "message": "{{ zone }}: vzorek vyřazen — nečisté komfortní okno, změna cíle/režimu, ochrana nebo nedostupná data. Model se nemění."
+                }
+              },
+              {
+                "stop": "Rejected contaminated learning sample"
+              }
+            ]
+          },
+          {
+            "variables": {
+              "end_temp": "{{ states(temp_sensor)|float(default=none) }}",
+              "burn_ratio": "{{ states('sensor.ems_esp_boiler_ph_boiler_burn_ratio_30m')|float(default=none) }}",
+              "flow_mean": "{{ states('sensor.ems_esp_boiler_ph_boiler_flow_mean_30m')|float(default=none) }}",
+              "demand_mean": "{{ states(demand_mean_sensor)|float(default=none) }}",
+              "elapsed_seconds": "{{ as_timestamp(now()) - sample_started_at|float }}"
+            }
+          },
+          {
+            "variables": {
+              "rise": "{{ (end_temp-start_temp) if end_temp is number and start_temp is number else none }}",
+              "flow_component": "{% if flow_mean is number %}{{ [[((flow_mean|float)-30)*5,0]|max,100]|min }}{% else %}0{% endif %}"
+            }
+          },
+          {
+            "variables": {
+              "observed_rate": "{{ (rise|float)*3600/(elapsed_seconds|float) if rise is number and elapsed_seconds|float > 0 else none }}",
+              "delivery_score": "{% if burn_ratio is number and demand_mean is number %}\n{{ [[0.45*(burn_ratio|float)+0.35*(demand_mean|float)+0.20*(flow_component|float),0]|max,100]|min }}\n{% else %}0{% endif %}"
+            }
+          },
+          {
+            "variables": {
+              "quality": "{{ [[(delivery_score|float)/70,0.2]|max,1]|min }}",
+              "learn_valid": "{{ start_temp is number and target_temp is number and target_temp <= 27 and start_gap is number and start_gap >= 0.4\n      and elapsed_seconds|float >= 1740 and elapsed_seconds|float <= 1920 and as_timestamp(now()) - as_timestamp(states[temp_sensor].last_updated,0) <= 300 and observed_rate is number and observed_rate >= 0.3 and observed_rate <= 15\n      and burn_ratio is number and burn_ratio >= 20\n      and flow_mean is number and flow_mean >= 30\n      and demand_mean is number and demand_mean >= 10 }}"
+            }
+          },
+          {
+            "variables": {
+              "alpha": "{{ 0.25*(quality|float) }}",
+              "required_lead": "{% if learn_valid and observed_rate|float > 0 %}\n{{ [[((start_gap|float)/(observed_rate|float)*60)+10,0]|max,180]|min }}\n{% else %}{{ model_lead }}{% endif %}",
+              "shadow_error_c": "{% if learn_valid %}\n{{ ((model_lead|float)/60*(observed_rate|float) - (start_gap|float)) }}\n{% else %}none{% endif %}"
+            }
+          },
+          {
+            "variables": {
+              "new_rate": "{% if learn_valid %}\n{{ [[(old_rate|float)*(1-alpha|float)+(observed_rate|float)*(alpha|float),0.3]|max,15]|min }}\n{% else %}{{ old_rate }}{% endif %}",
+              "lead_delta": "{{ (required_lead|float)-(model_lead|float) }}",
+              "new_mae": "{% if learn_valid and shadow_error_c is number %}\n{% if old_samples|int == 0 %}{{ shadow_error_c|float|abs }}\n{% else %}{{ (old_mae|float)*0.75 + (shadow_error_c|float|abs)*0.25 }}{% endif %}\n{% else %}{{ old_mae }}{% endif %}"
+            }
+          },
+          {
+            "variables": {
+              "bias_step": "{% if learn_valid %}\n{{ [[(lead_delta|float)*(0.20*(quality|float)),-8]|max,8]|min }}\n{% else %}0{% endif %}"
+            }
+          },
+          {
+            "variables": {
+              "new_bias": "{{ [[(old_bias|float)+(bias_step|float),-60]|max,180]|min }}"
+            }
+          },
+          {
+            "action": "input_number.set_value",
+            "data": {
+              "entity_id": "{{ delivery_helper }}",
+              "value": "{{ delivery_score|round(0) }}"
+            }
+          },
+          {
+            "choose": [
+              {
+                "conditions": [
+                  "{{ learn_valid }}"
+                ],
+                "sequence": [
+                  {
+                    "action": "input_number.set_value",
+                    "data": {
+                      "entity_id": "{{ error_helper }}",
+                      "value": "{{ [[shadow_error_c|float,-10]|max,10]|min }}"
+                    }
+                  },
+                  {
+                    "action": "input_number.set_value",
+                    "data": {
+                      "entity_id": "{{ mae_helper }}",
+                      "value": "{{ [[new_mae|float,0]|max,10]|min|round(2) }}"
+                    }
+                  },
+                  {
+                    "action": "input_number.set_value",
+                    "data": {
+                      "entity_id": "{{ rate_helper }}",
+                      "value": "{{ new_rate|round(2) }}"
+                    }
+                  },
+                  {
+                    "action": "input_number.set_value",
+                    "data": {
+                      "entity_id": "{{ bias_helper }}",
+                      "value": "{{ new_bias|round(0) }}"
+                    }
+                  },
+                  {
+                    "action": "input_number.set_value",
+                    "data": {
+                      "entity_id": "{{ samples_helper }}",
+                      "value": "{{ [old_samples+1,500]|min }}"
+                    }
+                  },
+                  {
+                    "action": "logbook.log",
+                    "data": {
+                      "name": "Predictive Heating learning",
+                      "message": "{{ zone }} learned: Modelový surrogate {{ shadow_error_c|round(2) }} °C, surrogate EWMA {{ new_mae|round(2) }} °C; rate {{ old_rate|round(2) }}→{{ new_rate|round(2) }} °C/h, bias {{ old_bias|round(0)|int }}→{{ new_bias|round(0)|int }} min; burn {{ burn_ratio|round(0)|int }} %, flow {{ flow_mean|round(1) }} °C, demand {{ demand_mean|round(0)|int }} %, delivery {{ delivery_score|round(0)|int }} %.",
+                      "entity_id": "{{ rate_helper }}"
+                    }
+                  }
+                ]
+              }
+            ],
+            "default": [
+              {
+                "action": "logbook.log",
+                "data": {
+                  "name": "Predictive Heating learning",
+                  "message": "{{ zone }}: learning sample skipped (rise={{ rise }}, burn={{ burn_ratio }}, flow={{ flow_mean }}, demand={{ demand_mean }}). No model update. Actual comfort metrics are recorded separately.",
+                  "entity_id": "{{ error_helper }}"
+                }
+              }
+            ]
+          }
+        ],
+        "mode": "parallel",
+        "max": 8,
+        "variables": {
+          "zone_map": {
+            "input_boolean.sklep_michal_schedule_active": "sklep_michal",
+            "input_boolean.prizemi_michal_schedule_active": "prizemi_michal",
+            "input_boolean.prizemi_chodba_zachod_schedule_active": "prizemi_chodba_zachod",
+            "input_boolean.1p_jidelna_schedule_active": "1p_jidelna",
+            "input_boolean.1p_kuchyn_schedule_active": "1p_kuchyn",
+            "input_boolean.1p_koupelna_schedule_active": "1p_koupelna",
+            "input_boolean.1p_chodba_schedule_active": "1p_chodba",
+            "input_boolean.2p_mama_schedule_active": "2p_mama"
+          },
+          "temp_map": {
+            "sklep_michal": "sensor.sklep_michal_aktualni_teplota",
+            "prizemi_michal": "sensor.prizemi_michal_aktualni_teplota",
+            "prizemi_chodba_zachod": "sensor.prizemi_chodba_zachod_aktualni_teplota",
+            "1p_jidelna": "sensor.1_patro_jidelna_aktualni_teplota",
+            "1p_kuchyn": "sensor.1_patro_kuchyn_aktualni_teplota",
+            "1p_koupelna": "sensor.1_patro_koupelna_aktualni_teplota",
+            "1p_chodba": "sensor.1_patro_chodba_aktualni_teplota",
+            "2p_mama": "sensor.2_patro_mama_aktualni_teplota"
+          }
+        },
+        "trace": {
+          "stored_traces": 30
+        }
+      },
+      "config_hash": "3025480b5f42a034",
+      "entity": {
+        "area_id": null,
+        "categories": {},
+        "config_entry_id": null,
+        "config_subentry_id": null,
+        "created_at": 1791889789.569502,
+        "device_id": null,
+        "disabled_by": null,
+        "entity_category": null,
+        "entity_id": "automation.predictive_heating_samouceni_z_komfortniho_cyklu",
+        "has_entity_name": false,
+        "hidden_by": null,
+        "icon": null,
+        "id": "6abbd7b0829d0d24d895a7b0bea0531f",
+        "labels": [],
+        "modified_at": 1791889789.57234,
+        "name": null,
+        "options": {
+          "cloud.alexa": {
+            "should_expose": false
+          },
+          "cloud.google_assistant": {
+            "should_expose": false
+          },
+          "conversation": {
+            "should_expose": false
+          }
+        },
+        "original_name": "Predictive Heating – samoučení z komfortního cyklu",
+        "platform": "automation",
+        "translation_key": null,
+        "unique_id": "predictive_heating_learning_cycle",
+        "aliases": [
+          null
+        ],
+        "capabilities": {
+          "id": "predictive_heating_learning_cycle"
+        },
+        "device_class": null,
+        "original_device_class": null,
+        "original_icon": null
+      },
+      "validation": null,
+      "references": null,
+      "related": {
+        "entity": [
+          "input_boolean.2p_mama_schedule_active",
+          "input_boolean.sklep_michal_schedule_active",
+          "input_boolean.prizemi_chodba_zachod_schedule_active",
+          "input_boolean.1p_chodba_schedule_active",
+          "input_boolean.1p_kuchyn_schedule_active",
+          "input_boolean.predictive_heating_enable",
+          "input_boolean.predictive_heating_shadow_mode",
+          "input_boolean.1p_koupelna_schedule_active",
+          "input_boolean.prizemi_michal_schedule_active",
+          "input_boolean.1p_jidelna_schedule_active"
+        ]
+      },
+      "warnings": [
+        "references need the ha_mcp_tools component's automation_config bridge, which is not available; related holds Core's broader Related set instead (also the devices, areas and integrations of what the automation uses)",
+        "This call used a name from before an ha-mcp update (`identifier` is now `entity_id`). It was served, but your tool list is a stale copy. Ask the user to refresh it (Claude Desktop custom connector: disconnect and reconnect it; server in claude_desktop_config.json: quit and reopen Claude Desktop; claude.ai: refresh the connector's tools list; Claude Code: /mcp, reconnect; ChatGPT: open Settings, then the plugin settings, select the connector and click Refresh tools), then start a new conversation."
+      ]
+    },
+    "automation.predictive_heating_shadow_vyhodnoceni": {
+      "success": true,
+      "action": "get",
+      "automation_id": "automation.predictive_heating_shadow_vyhodnoceni",
+      "config": {
+        "id": "predictive_heating_shadow_evaluate",
+        "alias": "Predictive Heating – Shadow vyhodnocení",
+        "description": "Při skutečném startu komfortu změří pokojový deficit vůči cíli. Nové comfort_* helpery ukládají počet, poslední podepsaný deficit a aritmetický průměr absolutního deficitu. Jde o dosažený komfort bez aktivního předtopení, nikoli chybu predikce. Historický surrogate model zůstává oddělen. Pouze PH helpery a log.",
+        "triggers": [
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.sklep_michal_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.prizemi_michal_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.prizemi_chodba_zachod_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.1p_jidelna_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.1p_kuchyn_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.1p_koupelna_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.1p_chodba_schedule_active",
+            "from": "off",
+            "to": "on"
+          },
+          {
+            "trigger": "state",
+            "entity_id": "input_boolean.2p_mama_schedule_active",
+            "from": "off",
+            "to": "on"
+          }
+        ],
+        "conditions": [
+          {
+            "condition": "state",
+            "entity_id": "input_boolean.predictive_heating_enable",
+            "state": "on"
+          },
+          {
+            "condition": "state",
+            "entity_id": "input_boolean.predictive_heating_shadow_mode",
+            "state": "on"
+          }
+        ],
+        "actions": [
+          {
+            "delay": "00:00:02"
+          },
+          {
+            "variables": {
+              "zone": "{{ zone_map.get(trigger.entity_id,'') }}"
+            }
+          },
+          {
+            "variables": {
+              "temp_sensor": "{{ temp_map.get(zone,'') }}",
+              "status_helper": "{{ status_map.get(zone,'') }}",
+              "comfort_helper": "{{ 'input_number.' ~ zone ~ '_last_comfort' }}"
+            }
+          },
+          {
+            "variables": {
+              "current_temp": "{{ states(temp_sensor)|float(default=none) }}",
+              "target_temp": "{{ states(comfort_helper)|float(default=none) }}",
+              "old_status": "{{ states(status_helper) }}"
+            }
+          },
+          {
+            "variables": {
+              "prediction_error": "{{ (current_temp-target_temp) if current_temp is number and target_temp is number else none }}",
+              "status_prefix": "{% if '· chyba ' in old_status %}{{ old_status.split('· chyba ',1)[0]|trim }}{% elif old_status|trim %}{{ old_status|trim }}{% else %}komfort start{% endif %}"
+            }
+          },
+          {
+            "variables": {
+              "error_text": "{% if prediction_error is number %}{% set e=prediction_error|float %}{{ '+' if e>0 else '' }}{{ e|round(1)|string|replace('.',',') }} °C{% else %}—{% endif %}"
+            }
+          },
+          {
+            "action": "input_text.set_value",
+            "data": {
+              "entity_id": "{{ status_helper }}",
+              "value": "{{ status_prefix }} · chyba {{ error_text }}"
+            }
+          },
+          {
+            "action": "logbook.log",
+            "data": {
+              "name": "Predictive Heating Shadow",
+              "message": "{{ zone }}: při startu komfortu {{ current_temp if current_temp is number else '—' }} °C, cíl {{ target_temp if target_temp is number else '—' }} °C, chyba {{ error_text }}.",
+              "entity_id": "{{ status_helper }}"
+            }
+          },
+          {
+            "if": [
+              "{{ prediction_error is number and target_temp is number and 5 <= target_temp <= 27 and 5 <= current_temp <= 35 and is_state(trigger.entity_id,'on') and is_state('input_select.topny_rezim','Auto') and is_state('input_boolean.' ~ zone ~ '_manual_override','off') and trigger.entity_id in (state_attr('sensor.heating_schedule_windows','active_helpers') or []) and as_timestamp(now()) - as_timestamp(states[temp_sensor].last_updated,0) <= 300 }}"
+            ],
+            "then": [
+              {
+                "variables": {
+                  "count_helper": "{{ 'input_number.ph_' ~ zone ~ '_comfort_samples' }}",
+                  "mean_helper": "{{ 'input_number.ph_' ~ zone ~ '_comfort_abs_error_mean' }}",
+                  "actual_error_helper": "{{ 'input_number.ph_' ~ zone ~ '_comfort_last_error' }}"
+                }
+              },
+              {
+                "condition": "template",
+                "value_template": "{{ has_value(count_helper) and has_value(mean_helper) and has_value(actual_error_helper) }}"
+              },
+              {
+                "variables": {
+                  "actual_n": "{{ states(count_helper)|int(0) }}",
+                  "actual_mean": "{{ states(mean_helper)|float(0) }}"
+                }
+              },
+              {
+                "action": "input_number.set_value",
+                "target": {
+                  "entity_id": "{{ actual_error_helper }}"
+                },
+                "data": {
+                  "value": "{{ prediction_error|round(2) }}"
+                }
+              },
+              {
+                "action": "input_number.set_value",
+                "target": {
+                  "entity_id": "{{ mean_helper }}"
+                },
+                "data": {
+                  "value": "{{ ((actual_mean|float * actual_n|int + prediction_error|abs)/(actual_n|int+1))|round(2) }}"
+                }
+              },
+              {
+                "action": "input_number.set_value",
+                "target": {
+                  "entity_id": "{{ count_helper }}"
+                },
+                "data": {
+                  "value": "{{ [actual_n|int+1,100000]|min }}"
+                }
+              }
+            ]
+          }
+        ],
+        "mode": "queued",
+        "max": 8,
+        "variables": {
+          "zone_map": {
+            "input_boolean.sklep_michal_schedule_active": "sklep_michal",
+            "input_boolean.prizemi_michal_schedule_active": "prizemi_michal",
+            "input_boolean.prizemi_chodba_zachod_schedule_active": "prizemi_chodba_zachod",
+            "input_boolean.1p_jidelna_schedule_active": "1p_jidelna",
+            "input_boolean.1p_kuchyn_schedule_active": "1p_kuchyn",
+            "input_boolean.1p_koupelna_schedule_active": "1p_koupelna",
+            "input_boolean.1p_chodba_schedule_active": "1p_chodba",
+            "input_boolean.2p_mama_schedule_active": "2p_mama"
+          },
+          "temp_map": {
+            "sklep_michal": "sensor.sklep_michal_aktualni_teplota",
+            "prizemi_michal": "sensor.prizemi_michal_aktualni_teplota",
+            "prizemi_chodba_zachod": "sensor.prizemi_chodba_zachod_aktualni_teplota",
+            "1p_jidelna": "sensor.1_patro_jidelna_aktualni_teplota",
+            "1p_kuchyn": "sensor.1_patro_kuchyn_aktualni_teplota",
+            "1p_koupelna": "sensor.1_patro_koupelna_aktualni_teplota",
+            "1p_chodba": "sensor.1_patro_chodba_aktualni_teplota",
+            "2p_mama": "sensor.2_patro_mama_aktualni_teplota"
+          },
+          "status_map": {
+            "sklep_michal": "input_text.ph_sklep_michal_status",
+            "prizemi_michal": "input_text.ph_prizemi_michal_status",
+            "prizemi_chodba_zachod": "input_text.ph_prizemi_chodba_zachod_status",
+            "1p_jidelna": "input_text.ph_1p_jidelna_status",
+            "1p_kuchyn": "input_text.ph_1p_kuchyn_status",
+            "1p_koupelna": "input_text.ph_1p_koupelna_status",
+            "1p_chodba": "input_text.ph_1p_chodba_status",
+            "2p_mama": "input_text.ph_2p_mama_status"
+          }
+        },
+        "trace": {
+          "stored_traces": 30
+        }
+      },
+      "config_hash": "f06f1069e961f81c",
+      "entity": {
+        "area_id": null,
+        "categories": {},
+        "config_entry_id": null,
+        "config_subentry_id": null,
+        "created_at": 1791888446.558524,
+        "device_id": null,
+        "disabled_by": null,
+        "entity_category": null,
+        "entity_id": "automation.predictive_heating_shadow_vyhodnoceni",
+        "has_entity_name": false,
+        "hidden_by": null,
+        "icon": null,
+        "id": "c2dedd2ae7ca7e4fa7b6c4747b760dd1",
+        "labels": [],
+        "modified_at": 1791888446.561197,
+        "name": null,
+        "options": {
+          "cloud.alexa": {
+            "should_expose": false
+          },
+          "cloud.google_assistant": {
+            "should_expose": false
+          },
+          "conversation": {
+            "should_expose": false
+          }
+        },
+        "original_name": "Predictive Heating – Shadow vyhodnocení",
+        "platform": "automation",
+        "translation_key": null,
+        "unique_id": "predictive_heating_shadow_evaluate",
+        "aliases": [
+          null
+        ],
+        "capabilities": {
+          "id": "predictive_heating_shadow_evaluate"
+        },
+        "device_class": null,
+        "original_device_class": null,
+        "original_icon": null
+      },
+      "validation": null,
+      "references": null,
+      "related": {
+        "entity": [
+          "input_boolean.2p_mama_schedule_active",
+          "input_boolean.sklep_michal_schedule_active",
+          "input_boolean.prizemi_chodba_zachod_schedule_active",
+          "input_boolean.1p_chodba_schedule_active",
+          "input_boolean.1p_kuchyn_schedule_active",
+          "input_boolean.predictive_heating_enable",
+          "input_boolean.predictive_heating_shadow_mode",
+          "input_boolean.1p_koupelna_schedule_active",
+          "input_boolean.prizemi_michal_schedule_active",
+          "input_boolean.1p_jidelna_schedule_active"
+        ]
+      },
+      "warnings": [
+        "references need the ha_mcp_tools component's automation_config bridge, which is not available; related holds Core's broader Related set instead (also the devices, areas and integrations of what the automation uses)",
+        "This call used a name from before an ha-mcp update (`identifier` is now `entity_id`). It was served, but your tool list is a stale copy. Ask the user to refresh it (Claude Desktop custom connector: disconnect and reconnect it; server in claude_desktop_config.json: quit and reopen Claude Desktop; claude.ai: refresh the connector's tools list; Claude Code: /mcp, reconnect; ChatGPT: open Settings, then the plugin settings, select the connector and click Refresh tools), then start a new conversation."
+      ]
+    },
+    "automation.predictive_heating_vyhodnoceni_pripravenosti_zon": {
+      "success": true,
+      "action": "get",
+      "automation_id": "automation.predictive_heating_vyhodnoceni_pripravenosti_zon",
+      "config": {
+        "id": "predictive_heating_readiness_eval",
+        "alias": "Predictive Heating – vyhodnocení připravenosti zón",
+        "description": "Shadow: confidence je pomocné skóre množství/dodávky/surrogate modelu, nikoli pravděpodobnost úspěchu. ready_for_active zůstává false, dokud není provedena nezávislá validace skutečného předstihu proti komfortu; historická surrogate MAE takovou validací není. Žádné řízení kotle nebo TRV.",
+        "triggers": [
+          {
+            "trigger": "homeassistant",
+            "event": "start"
+          },
+          {
+            "trigger": "time_pattern",
+            "minutes": "/15"
+          },
+          {
+            "trigger": "state",
+            "entity_id": [
+              "input_number.ph_sklep_michal_samples",
+              "input_number.ph_sklep_michal_mae",
+              "input_number.ph_sklep_michal_delivery_score",
+              "input_number.ph_sklep_michal_last_error",
+              "input_number.ph_sklep_michal_learned_rate",
+              "input_number.ph_sklep_michal_coast_samples",
+              "input_number.ph_prizemi_michal_samples",
+              "input_number.ph_prizemi_michal_mae",
+              "input_number.ph_prizemi_michal_delivery_score",
+              "input_number.ph_prizemi_michal_last_error",
+              "input_number.ph_prizemi_michal_learned_rate",
+              "input_number.ph_prizemi_michal_coast_samples",
+              "input_number.ph_prizemi_chodba_zachod_samples",
+              "input_number.ph_prizemi_chodba_zachod_mae",
+              "input_number.ph_prizemi_chodba_zachod_delivery_score",
+              "input_number.ph_prizemi_chodba_zachod_last_error",
+              "input_number.ph_prizemi_chodba_zachod_learned_rate",
+              "input_number.ph_prizemi_chodba_zachod_coast_samples",
+              "input_number.ph_1p_jidelna_samples",
+              "input_number.ph_1p_jidelna_mae",
+              "input_number.ph_1p_jidelna_delivery_score",
+              "input_number.ph_1p_jidelna_last_error",
+              "input_number.ph_1p_jidelna_learned_rate",
+              "input_number.ph_1p_jidelna_coast_samples",
+              "input_number.ph_1p_kuchyn_samples",
+              "input_number.ph_1p_kuchyn_mae",
+              "input_number.ph_1p_kuchyn_delivery_score",
+              "input_number.ph_1p_kuchyn_last_error",
+              "input_number.ph_1p_kuchyn_learned_rate",
+              "input_number.ph_1p_kuchyn_coast_samples",
+              "input_number.ph_1p_koupelna_samples",
+              "input_number.ph_1p_koupelna_mae",
+              "input_number.ph_1p_koupelna_delivery_score",
+              "input_number.ph_1p_koupelna_last_error",
+              "input_number.ph_1p_koupelna_learned_rate",
+              "input_number.ph_1p_koupelna_coast_samples",
+              "input_number.ph_1p_chodba_samples",
+              "input_number.ph_1p_chodba_mae",
+              "input_number.ph_1p_chodba_delivery_score",
+              "input_number.ph_1p_chodba_last_error",
+              "input_number.ph_1p_chodba_learned_rate",
+              "input_number.ph_1p_chodba_coast_samples",
+              "input_number.ph_2p_mama_samples",
+              "input_number.ph_2p_mama_mae",
+              "input_number.ph_2p_mama_delivery_score",
+              "input_number.ph_2p_mama_last_error",
+              "input_number.ph_2p_mama_learned_rate",
+              "input_number.ph_2p_mama_coast_samples"
+            ]
+          }
+        ],
+        "conditions": [],
+        "actions": [
+          {
+            "repeat": {
+              "for_each": "{{ zones }}",
+              "sequence": [
+                {
+                  "variables": {
+                    "zone": "{{ repeat.item }}"
+                  }
+                },
+                {
+                  "variables": {
+                    "samples": "{{ states('input_number.ph_' ~ zone ~ '_samples')|int(0) }}",
+                    "mae": "{{ states('input_number.ph_' ~ zone ~ '_mae')|float(10) }}",
+                    "err": "{{ states('input_number.ph_' ~ zone ~ '_last_error')|float(10) }}",
+                    "delivery": "{{ states('input_number.ph_' ~ zone ~ '_delivery_score')|float(0) }}",
+                    "rate": "{{ states('input_number.ph_' ~ zone ~ '_learned_rate')|float(0) }}",
+                    "coast_samples": "{{ states('input_number.ph_' ~ zone ~ '_coast_samples')|int(0) }}",
+                    "conf_helper": "{{ 'input_number.ph_' ~ zone ~ '_confidence' }}",
+                    "ready_helper": "{{ 'input_boolean.ph_' ~ zone ~ '_ready_for_active' }}"
+                  }
+                },
+                {
+                  "variables": {
+                    "sample_score": "{{ [[(samples|float)/5*35,0]|max,35]|min }}",
+                    "accuracy_score": "{{ ([[35-(mae|float)*35,0]|max,35]|min) if samples|int > 0 else 0 }}",
+                    "delivery_score_part": "{{ [[(delivery|float)*0.20,0]|max,20]|min }}",
+                    "coast_bonus": "{{ [[(coast_samples|float)/3*10,0]|max,10]|min }}",
+                    "surrogate_ready": "{{ samples|int >= 3 and mae|float <= 0.7 and (err|float)|abs <= 1.0 and delivery|float >= 45 and rate|float >= 0.5 and rate|float <= 12 }}",
+                    "ready": false
+                  }
+                },
+                {
+                  "variables": {
+                    "confidence": "{{ [[sample_score|float + accuracy_score|float + delivery_score_part|float + coast_bonus|float,0]|max,100]|min }}"
+                  }
+                },
+                {
+                  "action": "input_number.set_value",
+                  "data": {
+                    "entity_id": "{{ conf_helper }}",
+                    "value": "{{ confidence|round(0) }}"
+                  }
+                },
+                {
+                  "choose": [
+                    {
+                      "conditions": [
+                        "{{ ready }}"
+                      ],
+                      "sequence": [
+                        {
+                          "action": "input_boolean.turn_on",
+                          "data": {
+                            "entity_id": "{{ ready_helper }}"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "default": [
+                    {
+                      "action": "input_boolean.turn_off",
+                      "data": {
+                        "entity_id": "{{ ready_helper }}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "mode": "restart",
+        "variables": {
+          "zones": [
+            "sklep_michal",
+            "prizemi_michal",
+            "prizemi_chodba_zachod",
+            "1p_jidelna",
+            "1p_kuchyn",
+            "1p_koupelna",
+            "1p_chodba",
+            "2p_mama"
+          ]
+        }
+      },
+      "config_hash": "1cf3cdaff2a91d9c",
+      "entity": {
+        "area_id": null,
+        "categories": {},
+        "config_entry_id": null,
+        "config_subentry_id": null,
+        "created_at": 1791890463.426005,
+        "device_id": null,
+        "disabled_by": null,
+        "entity_category": null,
+        "entity_id": "automation.predictive_heating_vyhodnoceni_pripravenosti_zon",
+        "has_entity_name": false,
+        "hidden_by": null,
+        "icon": null,
+        "id": "97bf3e86f8c053d1d56b75e6a07bc47a",
+        "labels": [],
+        "modified_at": 1791890463.428934,
+        "name": null,
+        "options": {
+          "cloud.alexa": {
+            "should_expose": false
+          },
+          "cloud.google_assistant": {
+            "should_expose": false
+          },
+          "conversation": {
+            "should_expose": false
+          }
+        },
+        "original_name": "Predictive Heating – vyhodnocení připravenosti zón",
+        "platform": "automation",
+        "translation_key": null,
+        "unique_id": "predictive_heating_readiness_eval",
+        "aliases": [
+          null
+        ],
+        "capabilities": {
+          "id": "predictive_heating_readiness_eval"
+        },
+        "device_class": null,
+        "original_device_class": null,
+        "original_icon": null
+      },
+      "validation": null,
+      "references": null,
+      "related": {
+        "entity": [
+          "input_number.ph_1p_kuchyn_delivery_score",
+          "input_number.ph_sklep_michal_samples",
+          "input_number.ph_1p_jidelna_samples",
+          "input_number.ph_1p_kuchyn_samples",
+          "input_number.ph_1p_koupelna_delivery_score",
+          "input_number.ph_1p_koupelna_coast_samples",
+          "input_number.ph_prizemi_michal_delivery_score",
+          "input_number.ph_1p_jidelna_last_error",
+          "input_number.ph_sklep_michal_delivery_score",
+          "input_number.ph_prizemi_michal_samples",
+          "input_number.ph_1p_jidelna_delivery_score",
+          "input_number.ph_prizemi_chodba_zachod_coast_samples",
+          "input_number.ph_1p_chodba_last_error",
+          "input_number.ph_2p_mama_learned_rate",
+          "input_number.ph_1p_jidelna_learned_rate",
+          "input_number.ph_1p_kuchyn_last_error",
+          "input_number.ph_1p_chodba_mae",
+          "input_number.ph_1p_kuchyn_learned_rate",
+          "input_number.ph_1p_koupelna_samples",
+          "input_number.ph_1p_jidelna_mae",
+          "input_number.ph_prizemi_michal_last_error",
+          "input_number.ph_prizemi_chodba_zachod_samples",
+          "input_number.ph_1p_koupelna_learned_rate",
+          "input_number.ph_prizemi_chodba_zachod_delivery_score",
+          "input_number.ph_prizemi_chodba_zachod_mae",
+          "input_number.ph_1p_koupelna_last_error",
+          "input_number.ph_prizemi_chodba_zachod_last_error",
+          "input_number.ph_sklep_michal_coast_samples",
+          "input_number.ph_sklep_michal_mae",
+          "input_number.ph_1p_chodba_samples",
+          "input_number.ph_1p_koupelna_mae",
+          "input_number.ph_2p_mama_delivery_score",
+          "input_number.ph_1p_jidelna_coast_samples",
+          "input_number.ph_1p_kuchyn_mae",
+          "input_number.ph_prizemi_michal_coast_samples",
+          "input_number.ph_1p_kuchyn_coast_samples",
+          "input_number.ph_1p_chodba_learned_rate",
+          "input_number.ph_2p_mama_coast_samples",
+          "input_number.ph_2p_mama_samples",
+          "input_number.ph_prizemi_chodba_zachod_learned_rate",
+          "input_number.ph_2p_mama_mae",
+          "input_number.ph_2p_mama_last_error",
+          "input_number.ph_prizemi_michal_learned_rate",
+          "input_number.ph_prizemi_michal_mae",
+          "input_number.ph_sklep_michal_learned_rate",
+          "input_number.ph_1p_chodba_delivery_score",
+          "input_number.ph_sklep_michal_last_error",
+          "input_number.ph_1p_chodba_coast_samples"
+        ]
+      },
+      "warnings": [
+        "references need the ha_mcp_tools component's automation_config bridge, which is not available; related holds Core's broader Related set instead (also the devices, areas and integrations of what the automation uses)",
+        "This call used a name from before an ha-mcp update (`identifier` is now `entity_id`). It was served, but your tool list is a stale copy. Ask the user to refresh it (Claude Desktop custom connector: disconnect and reconnect it; server in claude_desktop_config.json: quit and reopen Claude Desktop; claude.ai: refresh the connector's tools list; Claude Code: /mcp, reconnect; ChatGPT: open Settings, then the plugin settings, select the connector and click Refresh tools), then start a new conversation."
+      ]
+    }
+  },
+  "helper_configs": [
+    {
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_sklep_michal_comfort_samples",
+      "id": "ph_sklep_michal_comfort_samples",
+      "entity_id": "input_number.ph_sklep_michal_comfort_samples",
+      "name": "ph_sklep_michal_comfort_samples"
+    },
+    {
+      "min": 0,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_sklep_michal_comfort_abs_error_mean",
+      "id": "ph_sklep_michal_comfort_abs_error_mean",
+      "entity_id": "input_number.ph_sklep_michal_comfort_abs_error_mean",
+      "name": "ph_sklep_michal_comfort_abs_error_mean"
+    },
+    {
+      "min": -50,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_sklep_michal_comfort_last_error",
+      "id": "ph_sklep_michal_comfort_last_error",
+      "entity_id": "input_number.ph_sklep_michal_comfort_last_error",
+      "name": "ph_sklep_michal_comfort_last_error"
+    },
+    {
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_prizemi_michal_comfort_samples",
+      "id": "ph_prizemi_michal_comfort_samples",
+      "entity_id": "input_number.ph_prizemi_michal_comfort_samples",
+      "name": "ph_prizemi_michal_comfort_samples"
+    },
+    {
+      "min": 0,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_prizemi_michal_comfort_abs_error_mean",
+      "id": "ph_prizemi_michal_comfort_abs_error_mean",
+      "entity_id": "input_number.ph_prizemi_michal_comfort_abs_error_mean",
+      "name": "ph_prizemi_michal_comfort_abs_error_mean"
+    },
+    {
+      "min": -50,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_prizemi_michal_comfort_last_error",
+      "id": "ph_prizemi_michal_comfort_last_error",
+      "entity_id": "input_number.ph_prizemi_michal_comfort_last_error",
+      "name": "ph_prizemi_michal_comfort_last_error"
+    },
+    {
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_prizemi_chodba_zachod_comfort_samples",
+      "id": "ph_prizemi_chodba_zachod_comfort_samples",
+      "entity_id": "input_number.ph_prizemi_chodba_zachod_comfort_samples",
+      "name": "ph_prizemi_chodba_zachod_comfort_samples"
+    },
+    {
+      "min": 0,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_prizemi_chodba_zachod_comfort_abs_error_mean",
+      "id": "ph_prizemi_chodba_zachod_comfort_abs_error_mean",
+      "entity_id": "input_number.ph_prizemi_chodba_zachod_comfort_abs_error_mean",
+      "name": "ph_prizemi_chodba_zachod_comfort_abs_error_mean"
+    },
+    {
+      "min": -50,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_prizemi_chodba_zachod_comfort_last_error",
+      "id": "ph_prizemi_chodba_zachod_comfort_last_error",
+      "entity_id": "input_number.ph_prizemi_chodba_zachod_comfort_last_error",
+      "name": "ph_prizemi_chodba_zachod_comfort_last_error"
+    },
+    {
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_1p_jidelna_comfort_samples",
+      "id": "ph_1p_jidelna_comfort_samples",
+      "entity_id": "input_number.ph_1p_jidelna_comfort_samples",
+      "name": "ph_1p_jidelna_comfort_samples"
+    },
+    {
+      "min": 0,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_1p_jidelna_comfort_abs_error_mean",
+      "id": "ph_1p_jidelna_comfort_abs_error_mean",
+      "entity_id": "input_number.ph_1p_jidelna_comfort_abs_error_mean",
+      "name": "ph_1p_jidelna_comfort_abs_error_mean"
+    },
+    {
+      "min": -50,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_1p_jidelna_comfort_last_error",
+      "id": "ph_1p_jidelna_comfort_last_error",
+      "entity_id": "input_number.ph_1p_jidelna_comfort_last_error",
+      "name": "ph_1p_jidelna_comfort_last_error"
+    },
+    {
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_1p_kuchyn_comfort_samples",
+      "id": "ph_1p_kuchyn_comfort_samples",
+      "entity_id": "input_number.ph_1p_kuchyn_comfort_samples",
+      "name": "ph_1p_kuchyn_comfort_samples"
+    },
+    {
+      "min": 0,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_1p_kuchyn_comfort_abs_error_mean",
+      "id": "ph_1p_kuchyn_comfort_abs_error_mean",
+      "entity_id": "input_number.ph_1p_kuchyn_comfort_abs_error_mean",
+      "name": "ph_1p_kuchyn_comfort_abs_error_mean"
+    },
+    {
+      "min": -50,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_1p_kuchyn_comfort_last_error",
+      "id": "ph_1p_kuchyn_comfort_last_error",
+      "entity_id": "input_number.ph_1p_kuchyn_comfort_last_error",
+      "name": "ph_1p_kuchyn_comfort_last_error"
+    },
+    {
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_1p_koupelna_comfort_samples",
+      "id": "ph_1p_koupelna_comfort_samples",
+      "entity_id": "input_number.ph_1p_koupelna_comfort_samples",
+      "name": "ph_1p_koupelna_comfort_samples"
+    },
+    {
+      "min": 0,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_1p_koupelna_comfort_abs_error_mean",
+      "id": "ph_1p_koupelna_comfort_abs_error_mean",
+      "entity_id": "input_number.ph_1p_koupelna_comfort_abs_error_mean",
+      "name": "ph_1p_koupelna_comfort_abs_error_mean"
+    },
+    {
+      "min": -50,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_1p_koupelna_comfort_last_error",
+      "id": "ph_1p_koupelna_comfort_last_error",
+      "entity_id": "input_number.ph_1p_koupelna_comfort_last_error",
+      "name": "ph_1p_koupelna_comfort_last_error"
+    },
+    {
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_1p_chodba_comfort_samples",
+      "id": "ph_1p_chodba_comfort_samples",
+      "entity_id": "input_number.ph_1p_chodba_comfort_samples",
+      "name": "ph_1p_chodba_comfort_samples"
+    },
+    {
+      "min": 0,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_1p_chodba_comfort_abs_error_mean",
+      "id": "ph_1p_chodba_comfort_abs_error_mean",
+      "entity_id": "input_number.ph_1p_chodba_comfort_abs_error_mean",
+      "name": "ph_1p_chodba_comfort_abs_error_mean"
+    },
+    {
+      "min": -50,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_1p_chodba_comfort_last_error",
+      "id": "ph_1p_chodba_comfort_last_error",
+      "entity_id": "input_number.ph_1p_chodba_comfort_last_error",
+      "name": "ph_1p_chodba_comfort_last_error"
+    },
+    {
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_2p_mama_comfort_samples",
+      "id": "ph_2p_mama_comfort_samples",
+      "entity_id": "input_number.ph_2p_mama_comfort_samples",
+      "name": "ph_2p_mama_comfort_samples"
+    },
+    {
+      "min": 0,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_2p_mama_comfort_abs_error_mean",
+      "id": "ph_2p_mama_comfort_abs_error_mean",
+      "entity_id": "input_number.ph_2p_mama_comfort_abs_error_mean",
+      "name": "ph_2p_mama_comfort_abs_error_mean"
+    },
+    {
+      "min": -50,
+      "max": 50,
+      "step": 0.01,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "unit_of_measurement": "°C",
+      "friendly_name": "ph_2p_mama_comfort_last_error",
+      "id": "ph_2p_mama_comfort_last_error",
+      "entity_id": "input_number.ph_2p_mama_comfort_last_error",
+      "name": "ph_2p_mama_comfort_last_error"
+    }
+  ]
+}

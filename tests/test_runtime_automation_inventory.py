@@ -66,9 +66,9 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
         for path in sorted((ROOT / "docs").glob("runtime-automations-20261009-part*.json")):
             cls.snapshots.extend(json.loads(path.read_text(encoding="utf-8"))["objects"])
 
-    def test_all_41_runtime_automation_ids_unique(self):
-        self.assertEqual(len(self.automations), 41)
-        self.assertEqual(len(self.by_id), 41)
+    def test_all_48_runtime_automation_ids_unique(self):
+        self.assertEqual(len(self.automations), 48)
+        self.assertEqual(len(self.by_id), 48)
         self.assertEqual(len(self.snapshots), 28)
         self.assertEqual(len({s["id"] for s in self.snapshots}), 28)
         # Preserve the historical snapshot; only blueprint sources and the new
@@ -77,7 +77,10 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
         self.assertEqual(len(blueprints), 10)
         self.assertEqual(
             set(self.by_id).difference(s["id"] for s in self.snapshots),
-            blueprints | {"1771525903912", "heating_v4_relay_lockout_guard", "predictive_heating_shadow_recalc"},
+            blueprints | {"1771525903912", "heating_v4_relay_lockout_guard", "predictive_heating_shadow_recalc",
+                          "1791892386563", "1791892390174", "predictive_heating_today_shadow_summary",
+                          "predictive_heating_learning_cycle", "predictive_heating_shadow_evaluate",
+                          "predictive_heating_coast_learning", "predictive_heating_readiness_eval"},
         )
 
     def test_predictive_shadow_matches_deployed_configuration_and_helpers(self):
@@ -103,6 +106,11 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                 actual = deepcopy(self.by_id[snapshot["id"]])
                 actual = deepcopy(actual)
                 expected = deepcopy(snapshot["config"])
+                if snapshot['id'] in {'heating_hydraulic_support_guard', 'heating_hydraulic_support_start'}:
+                    # Import the already deployed logic; preserve immutable October snapshots.
+                    live = json.loads((ROOT / 'docs/live-config-before-quality-2026-11-28.json').read_text())
+                    expected = next(v['config'] for v in live['objects'].values()
+                                    if str(v['config']['id']) == snapshot['id'])
                 if snapshot["id"] == "1791376426962":
                     # Keep October 9 immutable. The unchanged live start was
                     # read again on October 28 while fixing its OFF peer.

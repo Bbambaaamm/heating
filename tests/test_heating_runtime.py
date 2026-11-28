@@ -518,7 +518,8 @@ class HeatingRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.set("input_number.kotel_on_delay_sec", "0")
         self.set("input_number.kotel_off_delay_sec", "999")
         self.assertEqual(self.render(sensors["kotel_effective_min_avg_demand_pct"]["state"]), 15)
-        self.assertEqual(self.render(sensors["kotel_effective_min_active_zones"]["state"]), 2)
+        # Approved single-zone policy; start and OFF guard share this minimum.
+        self.assertEqual(self.render(sensors["kotel_effective_min_active_zones"]["state"]), 1)
         self.assertEqual(self.render(sensors["kotel_effective_on_delay_sec"]["state"]), 120)
         self.assertEqual(self.render(sensors["kotel_effective_off_delay_sec"]["state"]), 30)
 

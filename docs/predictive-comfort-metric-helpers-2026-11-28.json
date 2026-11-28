@@ -1,0 +1,711 @@
+{
+  "storage": "Home Assistant UI input_number; do not also load as YAML package",
+  "helpers": [
+    {
+      "name": "ph_sklep_michal_comfort_samples",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      }
+    },
+    {
+      "name": "ph_sklep_michal_comfort_abs_error_mean",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_sklep_michal_comfort_last_error",
+      "helper_type": "input_number",
+      "config": {
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_prizemi_michal_comfort_samples",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      }
+    },
+    {
+      "name": "ph_prizemi_michal_comfort_abs_error_mean",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_prizemi_michal_comfort_last_error",
+      "helper_type": "input_number",
+      "config": {
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_prizemi_chodba_zachod_comfort_samples",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      }
+    },
+    {
+      "name": "ph_prizemi_chodba_zachod_comfort_abs_error_mean",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_prizemi_chodba_zachod_comfort_last_error",
+      "helper_type": "input_number",
+      "config": {
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_1p_jidelna_comfort_samples",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      }
+    },
+    {
+      "name": "ph_1p_jidelna_comfort_abs_error_mean",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_1p_jidelna_comfort_last_error",
+      "helper_type": "input_number",
+      "config": {
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_1p_kuchyn_comfort_samples",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      }
+    },
+    {
+      "name": "ph_1p_kuchyn_comfort_abs_error_mean",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_1p_kuchyn_comfort_last_error",
+      "helper_type": "input_number",
+      "config": {
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_1p_koupelna_comfort_samples",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      }
+    },
+    {
+      "name": "ph_1p_koupelna_comfort_abs_error_mean",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_1p_koupelna_comfort_last_error",
+      "helper_type": "input_number",
+      "config": {
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_1p_chodba_comfort_samples",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      }
+    },
+    {
+      "name": "ph_1p_chodba_comfort_abs_error_mean",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_1p_chodba_comfort_last_error",
+      "helper_type": "input_number",
+      "config": {
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_2p_mama_comfort_samples",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      }
+    },
+    {
+      "name": "ph_2p_mama_comfort_abs_error_mean",
+      "helper_type": "input_number",
+      "config": {
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "name": "ph_2p_mama_comfort_last_error",
+      "helper_type": "input_number",
+      "config": {
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      }
+    }
+  ],
+  "results": [
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_sklep_michal_comfort_samples",
+        "name": "ph_sklep_michal_comfort_samples",
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_sklep_michal_comfort_samples",
+      "message": "Successfully created input_number: ph_sklep_michal_comfort_samples",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_sklep_michal_comfort_abs_error_mean",
+        "name": "ph_sklep_michal_comfort_abs_error_mean",
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_sklep_michal_comfort_abs_error_mean",
+      "message": "Successfully created input_number: ph_sklep_michal_comfort_abs_error_mean",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_sklep_michal_comfort_last_error",
+        "name": "ph_sklep_michal_comfort_last_error",
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_sklep_michal_comfort_last_error",
+      "message": "Successfully created input_number: ph_sklep_michal_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_prizemi_michal_comfort_samples",
+        "name": "ph_prizemi_michal_comfort_samples",
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_prizemi_michal_comfort_samples",
+      "message": "Successfully created input_number: ph_prizemi_michal_comfort_samples",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_prizemi_michal_comfort_abs_error_mean",
+        "name": "ph_prizemi_michal_comfort_abs_error_mean",
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_prizemi_michal_comfort_abs_error_mean",
+      "message": "Successfully created input_number: ph_prizemi_michal_comfort_abs_error_mean",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_prizemi_michal_comfort_last_error",
+        "name": "ph_prizemi_michal_comfort_last_error",
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_prizemi_michal_comfort_last_error",
+      "message": "Successfully created input_number: ph_prizemi_michal_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_prizemi_chodba_zachod_comfort_samples",
+        "name": "ph_prizemi_chodba_zachod_comfort_samples",
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_prizemi_chodba_zachod_comfort_samples",
+      "message": "Successfully created input_number: ph_prizemi_chodba_zachod_comfort_samples",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_prizemi_chodba_zachod_comfort_abs_error_mean",
+        "name": "ph_prizemi_chodba_zachod_comfort_abs_error_mean",
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_prizemi_chodba_zachod_comfort_abs_error_mean",
+      "message": "Successfully created input_number: ph_prizemi_chodba_zachod_comfort_abs_error_mean",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_prizemi_chodba_zachod_comfort_last_error",
+        "name": "ph_prizemi_chodba_zachod_comfort_last_error",
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_prizemi_chodba_zachod_comfort_last_error",
+      "message": "Successfully created input_number: ph_prizemi_chodba_zachod_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_jidelna_comfort_samples",
+        "name": "ph_1p_jidelna_comfort_samples",
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_1p_jidelna_comfort_samples",
+      "message": "Successfully created input_number: ph_1p_jidelna_comfort_samples",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_jidelna_comfort_abs_error_mean",
+        "name": "ph_1p_jidelna_comfort_abs_error_mean",
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_1p_jidelna_comfort_abs_error_mean",
+      "message": "Successfully created input_number: ph_1p_jidelna_comfort_abs_error_mean",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_jidelna_comfort_last_error",
+        "name": "ph_1p_jidelna_comfort_last_error",
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_1p_jidelna_comfort_last_error",
+      "message": "Successfully created input_number: ph_1p_jidelna_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_kuchyn_comfort_samples",
+        "name": "ph_1p_kuchyn_comfort_samples",
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_1p_kuchyn_comfort_samples",
+      "message": "Successfully created input_number: ph_1p_kuchyn_comfort_samples",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_kuchyn_comfort_abs_error_mean",
+        "name": "ph_1p_kuchyn_comfort_abs_error_mean",
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_1p_kuchyn_comfort_abs_error_mean",
+      "message": "Successfully created input_number: ph_1p_kuchyn_comfort_abs_error_mean",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_kuchyn_comfort_last_error",
+        "name": "ph_1p_kuchyn_comfort_last_error",
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_1p_kuchyn_comfort_last_error",
+      "message": "Successfully created input_number: ph_1p_kuchyn_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_koupelna_comfort_samples",
+        "name": "ph_1p_koupelna_comfort_samples",
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_1p_koupelna_comfort_samples",
+      "message": "Successfully created input_number: ph_1p_koupelna_comfort_samples",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_koupelna_comfort_abs_error_mean",
+        "name": "ph_1p_koupelna_comfort_abs_error_mean",
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_1p_koupelna_comfort_abs_error_mean",
+      "message": "Successfully created input_number: ph_1p_koupelna_comfort_abs_error_mean",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_koupelna_comfort_last_error",
+        "name": "ph_1p_koupelna_comfort_last_error",
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_1p_koupelna_comfort_last_error",
+      "message": "Successfully created input_number: ph_1p_koupelna_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_chodba_comfort_samples",
+        "name": "ph_1p_chodba_comfort_samples",
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_1p_chodba_comfort_samples",
+      "message": "Successfully created input_number: ph_1p_chodba_comfort_samples",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_chodba_comfort_abs_error_mean",
+        "name": "ph_1p_chodba_comfort_abs_error_mean",
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_1p_chodba_comfort_abs_error_mean",
+      "message": "Successfully created input_number: ph_1p_chodba_comfort_abs_error_mean",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_chodba_comfort_last_error",
+        "name": "ph_1p_chodba_comfort_last_error",
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_1p_chodba_comfort_last_error",
+      "message": "Successfully created input_number: ph_1p_chodba_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_2p_mama_comfort_samples",
+        "name": "ph_2p_mama_comfort_samples",
+        "min": 0,
+        "max": 100000,
+        "step": 1,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_2p_mama_comfort_samples",
+      "message": "Successfully created input_number: ph_2p_mama_comfort_samples",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_2p_mama_comfort_abs_error_mean",
+        "name": "ph_2p_mama_comfort_abs_error_mean",
+        "min": 0,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_2p_mama_comfort_abs_error_mean",
+      "message": "Successfully created input_number: ph_2p_mama_comfort_abs_error_mean",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_2p_mama_comfort_last_error",
+        "name": "ph_2p_mama_comfort_last_error",
+        "min": -50,
+        "max": 50,
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "°C"
+      },
+      "entity_id": "input_number.ph_2p_mama_comfort_last_error",
+      "message": "Successfully created input_number: ph_2p_mama_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    }
+  ]
+}
