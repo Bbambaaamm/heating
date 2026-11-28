@@ -256,6 +256,86 @@
         "mode": "box",
         "unit_of_measurement": "°C"
       }
+    },
+    {
+      "helper_type": "input_number",
+      "name": "ph_sklep_michal_comfort_abs_error_sum",
+      "config": {
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      }
+    },
+    {
+      "helper_type": "input_number",
+      "name": "ph_prizemi_michal_comfort_abs_error_sum",
+      "config": {
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      }
+    },
+    {
+      "helper_type": "input_number",
+      "name": "ph_prizemi_chodba_zachod_comfort_abs_error_sum",
+      "config": {
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      }
+    },
+    {
+      "helper_type": "input_number",
+      "name": "ph_1p_jidelna_comfort_abs_error_sum",
+      "config": {
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      }
+    },
+    {
+      "helper_type": "input_number",
+      "name": "ph_1p_kuchyn_comfort_abs_error_sum",
+      "config": {
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      }
+    },
+    {
+      "helper_type": "input_number",
+      "name": "ph_1p_koupelna_comfort_abs_error_sum",
+      "config": {
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      }
+    },
+    {
+      "helper_type": "input_number",
+      "name": "ph_1p_chodba_comfort_abs_error_sum",
+      "config": {
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      }
+    },
+    {
+      "helper_type": "input_number",
+      "name": "ph_2p_mama_comfort_abs_error_sum",
+      "config": {
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      }
     }
   ],
   "results": [
@@ -703,6 +783,150 @@
       },
       "entity_id": "input_number.ph_2p_mama_comfort_last_error",
       "message": "Successfully created input_number: ph_2p_mama_comfort_last_error",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_sklep_michal_comfort_abs_error_sum",
+        "name": "ph_sklep_michal_comfort_abs_error_sum",
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_sklep_michal_comfort_abs_error_sum",
+      "message": "Successfully created input_number: ph_sklep_michal_comfort_abs_error_sum",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_prizemi_michal_comfort_abs_error_sum",
+        "name": "ph_prizemi_michal_comfort_abs_error_sum",
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_prizemi_michal_comfort_abs_error_sum",
+      "message": "Successfully created input_number: ph_prizemi_michal_comfort_abs_error_sum",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_prizemi_chodba_zachod_comfort_abs_error_sum",
+        "name": "ph_prizemi_chodba_zachod_comfort_abs_error_sum",
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_prizemi_chodba_zachod_comfort_abs_error_sum",
+      "message": "Successfully created input_number: ph_prizemi_chodba_zachod_comfort_abs_error_sum",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_jidelna_comfort_abs_error_sum",
+        "name": "ph_1p_jidelna_comfort_abs_error_sum",
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_1p_jidelna_comfort_abs_error_sum",
+      "message": "Successfully created input_number: ph_1p_jidelna_comfort_abs_error_sum",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_kuchyn_comfort_abs_error_sum",
+        "name": "ph_1p_kuchyn_comfort_abs_error_sum",
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_1p_kuchyn_comfort_abs_error_sum",
+      "message": "Successfully created input_number: ph_1p_kuchyn_comfort_abs_error_sum",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_koupelna_comfort_abs_error_sum",
+        "name": "ph_1p_koupelna_comfort_abs_error_sum",
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_1p_koupelna_comfort_abs_error_sum",
+      "message": "Successfully created input_number: ph_1p_koupelna_comfort_abs_error_sum",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_1p_chodba_comfort_abs_error_sum",
+        "name": "ph_1p_chodba_comfort_abs_error_sum",
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_1p_chodba_comfort_abs_error_sum",
+      "message": "Successfully created input_number: ph_1p_chodba_comfort_abs_error_sum",
+      "warnings": [
+        "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
+      ]
+    },
+    {
+      "success": true,
+      "action": "create",
+      "helper_type": "input_number",
+      "data": {
+        "id": "ph_2p_mama_comfort_abs_error_sum",
+        "name": "ph_2p_mama_comfort_abs_error_sum",
+        "min": 0,
+        "max": 5000000,
+        "step": 0.0001,
+        "mode": "box"
+      },
+      "entity_id": "input_number.ph_2p_mama_comfort_abs_error_sum",
+      "message": "Successfully created input_number: ph_2p_mama_comfort_abs_error_sum",
       "warnings": [
         "Only a helper with exactly this name or id was looked for as a duplicate. A name that differs only in case or punctuation is found with the ha_mcp_tools component, and without it Home Assistant creates such a helper numbered (..._2). Install or update the ha_mcp_tools component via the Marketplace and restart Home Assistant."
       ]

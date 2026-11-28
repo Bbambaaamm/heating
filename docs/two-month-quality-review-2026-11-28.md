@@ -27,7 +27,7 @@ Původní learning automation:
 3. `shadow_error_c = model_lead/60*observed_rate-start_gap` nazývala chybou Shadow; `_mae` byla exponenciálně vážená absolutní hodnota tohoto modelového surrogate. Nešlo o změřenou chybu předpovědi.
 4. Readiness mohla tento surrogate použít k povolení aktivního předtápění. Aktuálně jsou všechny zóny OFF, ale podmínka sama neprokazuje predikční validitu.
 
-Nasazená oprava se týká pouze tří PH automatizací a 24 nových číselných helperů:
+Nasazená oprava se týká pouze tří PH automatizací a 32 nových číselných helperů a textu hlášení jedné hydraulické automatizace:
 
 - Učení vyřazuje přerušené/změněné okno včetně krátké poruchy s návratem do normálu. Sleduje hodnoty a časové značky změn. Neučí podporovanou zónu, nepřijme technický cíl 29 °C jako komfortní ohřev. Vyžaduje skutečné aktivní okno, Auto, bez manuálu a Boostu, Flow NORMAL, fault-clear a připojené EMS.
 - Rychlost se normalizuje skutečnou délkou okna; původní filtry dodávky zůstávají. Chybějící/čerstvě neplatná data vedou k vyřazení, nikoli k modelovému zápisu.
@@ -45,10 +45,10 @@ Zdroj `policy_effective.yaml` nyní respektuje již schválené a v HA existují
 
 ## Ověření a omezení
 
-- Lokálně 488 runtime/unit testů PASS na skutečném HA Core 2026.9.2 / Python 3.14.2 se simulovanými zařízeními. Sedm nových testů zahrnuje čistý cyklus, změnu 29 °C, transient fault, manuál/recovery/výpadek, podporu, oddělené komfortní metriky a zákaz povýšení surrogate na active readiness.
+- Lokálně 490 runtime/unit testů PASS na skutečném HA Core 2026.9.2 / Python 3.14.2 se simulovanými zařízeními. Devět nových testů zahrnuje čistý cyklus, změnu 29 °C, transient fault, manuál/recovery/výpadek, podporu, oddělené komfortní metriky a zákaz povýšení surrogate na active readiness.
 - Projektové protective checks a diff whitespace check PASS.
-- 3/3 změněné konfigurace načteny zpět z HA a strukturálně shodné se zdrojem. 24/24 helper konfigurací přečteno zpět.
-- Readback hash: learning `3025480b5f42a034`, evaluate `f06f1069e961f81c`, readiness `1cf3cdaff2a91d9c`.
+- 4/4 změněné konfigurace načteny zpět z HA a strukturálně shodné se zdrojem. 32/32 helper konfigurací přečteno zpět.
+- Readback hash: learning `c85daa495782d6eb`, evaluate `3c4267273afe4c14`, readiness `1cf3cdaff2a91d9c`, hydraulic text `b31db6653943b985`.
 - To dokládá nasazení konfigurace a simulované chování. Nedokládá ještě nový dokončený produkční 30min vzorek ani odstranění poruch 2964/2965.
 
 ## Co zůstává skutečnou závadou k ověření
@@ -56,3 +56,7 @@ Zdroj `policy_effective.yaml` nyní respektuje již schválené a v HA existují
 Bosch uvádí 2964 jako příliš malý průtok výměníkem, 2965 jako příliš vysokou výstupní teplotu. Odpovídající diagnostika je skutečný průtok, tlak, čerpadlo, poloha ventilů a kontrola čidel. PI demand ani počet hlavic skutečný průtok nepotvrzuje. Viz [návod výrobce, tabulka 82](https://junkers-cz-cs-c.boschhc-documents.com/download/file/file/6720889912.pdf), str. 53.
 
 Je třeba fyzicky rozlišit: nečekaný interní WW požadavek/mapování EMS; skutečný stav kontaktu relé; běh a doběh čerpadla; průtočnost a třícestný ventil; správnost teplotních čidel. Pro 2965 z 28. 11. je zvlášť podstatná tepelná špička po zhasnutí hořáku a po vypnutí hlášeného čerpadla. Pro listopadovou 2964 s relé ON a WW OFF nelze příčinu zúžit jen na WW. Vzdálená změna interních parametrů kotle bez tohoto rozlišení není podložena daty a nebyla provedena.
+
+Závěrečné review: vypnutý systém či vypnutý rozvrh se do komfortních metrik nepočítá; regresní test 200×1 °C + 200×2 °C dává průměr 1,50 °C; hydraulické zprávy potvrzují pouze hlášené hodnoty TRV a výslovně uvádějí neověřený fyzický průtok. Do řízení hydrauliky nezasahují.
+
+GitHub při pokusu o squash merge vyžadoval vyřešení review vláken a schválení poslední revize jiným účtem než posledním odesílatelem. Dokud toto schválení není zajištěno, nelze tvrdit shodu HA s main; readback se vztahuje k připravenému PR.

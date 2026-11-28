@@ -303,6 +303,102 @@
       "id": "ph_2p_mama_comfort_last_error",
       "entity_id": "input_number.ph_2p_mama_comfort_last_error",
       "name": "ph_2p_mama_comfort_last_error"
+    },
+    {
+      "min": 0,
+      "max": 5000000,
+      "step": 0.0001,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_sklep_michal_comfort_abs_error_sum",
+      "id": "ph_sklep_michal_comfort_abs_error_sum",
+      "entity_id": "input_number.ph_sklep_michal_comfort_abs_error_sum",
+      "name": "ph_sklep_michal_comfort_abs_error_sum"
+    },
+    {
+      "min": 0,
+      "max": 5000000,
+      "step": 0.0001,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_prizemi_michal_comfort_abs_error_sum",
+      "id": "ph_prizemi_michal_comfort_abs_error_sum",
+      "entity_id": "input_number.ph_prizemi_michal_comfort_abs_error_sum",
+      "name": "ph_prizemi_michal_comfort_abs_error_sum"
+    },
+    {
+      "min": 0,
+      "max": 5000000,
+      "step": 0.0001,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_prizemi_chodba_zachod_comfort_abs_error_sum",
+      "id": "ph_prizemi_chodba_zachod_comfort_abs_error_sum",
+      "entity_id": "input_number.ph_prizemi_chodba_zachod_comfort_abs_error_sum",
+      "name": "ph_prizemi_chodba_zachod_comfort_abs_error_sum"
+    },
+    {
+      "min": 0,
+      "max": 5000000,
+      "step": 0.0001,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_1p_jidelna_comfort_abs_error_sum",
+      "id": "ph_1p_jidelna_comfort_abs_error_sum",
+      "entity_id": "input_number.ph_1p_jidelna_comfort_abs_error_sum",
+      "name": "ph_1p_jidelna_comfort_abs_error_sum"
+    },
+    {
+      "min": 0,
+      "max": 5000000,
+      "step": 0.0001,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_1p_kuchyn_comfort_abs_error_sum",
+      "id": "ph_1p_kuchyn_comfort_abs_error_sum",
+      "entity_id": "input_number.ph_1p_kuchyn_comfort_abs_error_sum",
+      "name": "ph_1p_kuchyn_comfort_abs_error_sum"
+    },
+    {
+      "min": 0,
+      "max": 5000000,
+      "step": 0.0001,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_1p_koupelna_comfort_abs_error_sum",
+      "id": "ph_1p_koupelna_comfort_abs_error_sum",
+      "entity_id": "input_number.ph_1p_koupelna_comfort_abs_error_sum",
+      "name": "ph_1p_koupelna_comfort_abs_error_sum"
+    },
+    {
+      "min": 0,
+      "max": 5000000,
+      "step": 0.0001,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_1p_chodba_comfort_abs_error_sum",
+      "id": "ph_1p_chodba_comfort_abs_error_sum",
+      "entity_id": "input_number.ph_1p_chodba_comfort_abs_error_sum",
+      "name": "ph_1p_chodba_comfort_abs_error_sum"
+    },
+    {
+      "min": 0,
+      "max": 5000000,
+      "step": 0.0001,
+      "mode": "box",
+      "initial": null,
+      "editable": true,
+      "friendly_name": "ph_2p_mama_comfort_abs_error_sum",
+      "id": "ph_2p_mama_comfort_abs_error_sum",
+      "entity_id": "input_number.ph_2p_mama_comfort_abs_error_sum",
+      "name": "ph_2p_mama_comfort_abs_error_sum"
     }
   ]
 }

@@ -34,7 +34,7 @@ class LearningQualityTests(unittest.IsolatedAsyncioTestCase):
         }.items():self.h.set(e,s)
         self.h.set('climate.'+self.z,'heat',temperature=21)
         for suffix,value in {'learned_rate':2,'bias_min':0,'last_error':9,'samples':4,'delivery_score':80,'mae':4,
-                             'comfort_samples':0,'comfort_abs_error_mean':0,'comfort_last_error':0}.items():
+                             'comfort_samples':0,'comfort_abs_error_mean':0,'comfort_abs_error_sum':0,'comfort_last_error':0}.items():
             self.h.set('input_number.ph_'+self.z+'_'+suffix,str(value))
         self.h.set('input_text.ph_'+self.z+'_status','shadow')
         # Keep actual HA wait/subscriptions, shorten timeout only; supply elapsed
@@ -104,6 +104,26 @@ class LearningQualityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(value('comfort_abs_error_mean'),3)
         self.assertEqual(value('last_error'),9)
         self.assertEqual(value('mae'),4)
+
+    async def test_disabled_schedule_and_system_are_not_comfort_requests(self):
+        a=self.items['predictive_heating_shadow_evaluate']
+        for e in ['input_boolean.schedule_enable_'+self.z,'input_boolean.topny_system_enable']:
+            self.h.set(e,'off')
+            await self.h.run_automation(a,{'trigger':{'entity_id':self.schedule}})
+            self.assertEqual(float(self.h.hass.states.get('input_number.ph_'+self.z+'_comfort_samples').state),0)
+            self.h.set(e,'on')
+
+    async def test_mean_accumulation_does_not_freeze_after_many_samples(self):
+        self.h.set('input_number.ph_'+self.z+'_comfort_samples','200')
+        self.h.set('input_number.ph_'+self.z+'_comfort_abs_error_sum','200')
+        self.h.set('input_number.ph_'+self.z+'_comfort_abs_error_mean','1')
+        self.h.set(self.temp,'19')
+        for _ in range(200):
+            await self.h.run_automation(self.items['predictive_heating_shadow_evaluate'],
+                                        {'trigger':{'entity_id':self.schedule}})
+        self.assertEqual(float(self.h.hass.states.get('input_number.ph_'+self.z+'_comfort_samples').state),400)
+        self.assertEqual(float(self.h.hass.states.get('input_number.ph_'+self.z+'_comfort_abs_error_sum').state),600)
+        self.assertEqual(float(self.h.hass.states.get('input_number.ph_'+self.z+'_comfort_abs_error_mean').state),1.5)
 
     async def test_surrogate_accuracy_cannot_grant_active_readiness(self):
         a=deepcopy(self.items['predictive_heating_readiness_eval'])

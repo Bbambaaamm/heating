@@ -1,0 +1,7 @@
+{
+  "automation_id": "heating_hydraulic_support_start",
+  "replacements": {
+    "Hydraulická podpora potvrzena: {{ support_zone_now }} je otevřená jako bezpečná průtoková cesta. Pro spuštění stačí 1 skutečně žádající místnost; podpůrná zóna není druhý uživatelský požadavek.": "Hlášený požadavek hydraulické podpory potvrzen: {{ support_zone_now }} hlásí cíl 29 °C, potřebu tepla a PI demand. Fyzické otevření ventilu ani průtok nejsou změřeny. Pro běžný požadavek stačí 1 skutečně žádající místnost; podpora není druhý uživatelský požadavek.",
+    "Pomocná TRV zóna se do 5 minut nepotvrdila jako bezpečná hydraulická podpora a agregace nedosáhla dvou započítaných zón. Původní práh byl obnoven a kotel zůstal blokovaný.": "Pomocná TRV zóna do 5 minut nepotvrdila očekávaný cíl, potřebu tepla a PI demand. Fyzický průtok z těchto hodnot nelze potvrdit. Původní práh byl obnoven; stav kotlového relé vyhodnocuje jeho běžný bezpečnostní vlastník."
+  }
+}

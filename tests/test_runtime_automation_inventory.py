@@ -111,6 +111,16 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                     live = json.loads((ROOT / 'docs/live-config-before-quality-2026-11-28.json').read_text())
                     expected = next(v['config'] for v in live['objects'].values()
                                     if str(v['config']['id']) == snapshot['id'])
+                    if snapshot['id'] == 'heating_hydraulic_support_start':
+                        changes=json.loads((ROOT/'docs/hydraulic-message-correction-2026-11-28.json').read_text())['replacements']
+                        def replace_messages(obj):
+                            if isinstance(obj,dict):
+                                if 'message' in obj: obj['message']=changes.get(obj['message'],obj['message'])
+                                for v in obj.values():replace_messages(v)
+                            elif isinstance(obj,list):
+                                for v in obj:replace_messages(v)
+                        expected=deepcopy(expected)
+                        replace_messages(expected)
                 if snapshot["id"] == "1791376426962":
                     # Keep October 9 immutable. The unchanged live start was
                     # read again on October 28 while fixing its OFF peer.
