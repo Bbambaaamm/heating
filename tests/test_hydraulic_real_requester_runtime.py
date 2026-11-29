@@ -63,7 +63,7 @@ class HydraulicRequesterTests(unittest.IsolatedAsyncioTestCase):
         await self.h.asyncTearDown()
 
     def config(self, aid, previous=False):
-        source = runtime.read("automations.yaml") if previous else runtime.read(FIXTURE)
+        source = runtime.read("tests/fixtures/hydraulic_support_before_live_sync_20261128.yaml") if previous else runtime.read(FIXTURE)
         return deepcopy(next(a for a in source if a["id"] == aid))
 
     def requester(self, z="sklep_michal", *, room=19, demand=80, native="on"):
