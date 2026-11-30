@@ -1,0 +1,19 @@
+{
+  "status": "OFFLINE_ONLY_NOT_INSTALLED",
+  "storage": "Home Assistant UI helpers; never duplicate as a loaded YAML package",
+  "helpers": [
+    {
+      "entity_id": "input_boolean.heating_ww_early_relief_enable",
+      "helper_type": "input_boolean",
+      "config": {"name": "heating_ww_early_relief_enable", "initial": false},
+      "purpose": "Explicit opt-in; false or unavailable prevents a new early episode"
+    },
+    {
+      "entity_id": "input_boolean.heating_ww_early_relief_episode",
+      "helper_type": "input_boolean",
+      "config": {"name": "heating_ww_early_relief_episode"},
+      "purpose": "Restore the last value across restart; first creation must be verified OFF"
+    }
+  ],
+  "deployment": "No helper creation, live write, merge or activation is part of this offline preparation"
+}
