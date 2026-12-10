@@ -1351,48 +1351,8 @@
                   }
                 },
                 {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.sklep_michal_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.sklep_michal_schedule_active": {
-                      "name": "Sklep – Michal – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
-                  }
-                },
-                {
                   "type": "markdown",
-                  "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+                  "content": "[**Upravit rozvrh →**](/lovelace/rozvrh-editor-sklep-michal)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -1546,48 +1506,8 @@
                   }
                 },
                 {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.prizemi_michal_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.prizemi_michal_schedule_active": {
-                      "name": "Přízemí – Michal – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
-                  }
-                },
-                {
                   "type": "markdown",
-                  "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+                  "content": "[**Upravit rozvrh →**](/lovelace/rozvrh-editor-prizemi-michal)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -1730,48 +1650,8 @@
                   }
                 },
                 {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.prizemi_chodba_zachod_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.prizemi_chodba_zachod_schedule_active": {
-                      "name": "Přízemí – Chodba / WC – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
-                  }
-                },
-                {
                   "type": "markdown",
-                  "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+                  "content": "[**Upravit rozvrh →**](/lovelace/rozvrh-editor-prizemi-chodba-zachod)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -1925,48 +1805,8 @@
                   }
                 },
                 {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.1p_kuchyn_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.1p_kuchyn_schedule_active": {
-                      "name": "1. patro – Kuchyň – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
-                  }
-                },
-                {
                   "type": "markdown",
-                  "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+                  "content": "[**Upravit rozvrh →**](/lovelace/rozvrh-editor-1p-kuchyn)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -2109,48 +1949,8 @@
                   }
                 },
                 {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.1p_jidelna_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.1p_jidelna_schedule_active": {
-                      "name": "1. patro – Jídelna – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
-                  }
-                },
-                {
                   "type": "markdown",
-                  "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+                  "content": "[**Upravit rozvrh →**](/lovelace/rozvrh-editor-1p-jidelna)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -2293,48 +2093,8 @@
                   }
                 },
                 {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.1p_chodba_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.1p_chodba_schedule_active": {
-                      "name": "1. patro – Chodba – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
-                  }
-                },
-                {
                   "type": "markdown",
-                  "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+                  "content": "[**Upravit rozvrh →**](/lovelace/rozvrh-editor-1p-chodba)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -2477,48 +2237,8 @@
                   }
                 },
                 {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.1p_koupelna_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.1p_koupelna_schedule_active": {
-                      "name": "1. patro – Koupelna – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
-                  }
-                },
-                {
                   "type": "markdown",
-                  "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+                  "content": "[**Upravit rozvrh →**](/lovelace/rozvrh-editor-1p-koupelna)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -2672,48 +2392,8 @@
                   }
                 },
                 {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.2p_mama_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.2p_mama_schedule_active": {
-                      "name": "2. patro – Máma – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
-                  }
-                },
-                {
                   "type": "markdown",
-                  "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+                  "content": "[**Upravit rozvrh →**](/lovelace/rozvrh-editor-2p-mama)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -3562,7 +3242,7 @@
           "cards": [
             {
               "type": "markdown",
-              "content": "## Rozvrhy jsou u místností\nV Topení klepni na hlavici nebo na tlačítko **Rozvrh** u dané místnosti.\n\n[Otevřít Topení →](/lovelace/heating-overview-preview)",
+              "content": "## Rozvrhy místností\n\n[Rozvrh: Sklep – Michal](/lovelace/rozvrh-editor-sklep-michal)\n\n[Rozvrh: Přízemí – Michal](/lovelace/rozvrh-editor-prizemi-michal)\n\n[Rozvrh: Přízemí – Chodba / WC](/lovelace/rozvrh-editor-prizemi-chodba-zachod)\n\n[Rozvrh: 1. patro – Kuchyň](/lovelace/rozvrh-editor-1p-kuchyn)\n\n[Rozvrh: 1. patro – Jídelna](/lovelace/rozvrh-editor-1p-jidelna)\n\n[Rozvrh: 1. patro – Chodba](/lovelace/rozvrh-editor-1p-chodba)\n\n[Rozvrh: 1. patro – Koupelna](/lovelace/rozvrh-editor-1p-koupelna)\n\n[Rozvrh: 2. patro – Máma](/lovelace/rozvrh-editor-2p-mama)",
               "grid_options": {
                 "columns": 12,
                 "rows": "auto"
@@ -6285,6 +5965,726 @@
             "action": "navigate",
             "navigation_path": "/lovelace/home-history"
           }
+        }
+      ]
+    },
+    {
+      "title": "Rozvrh: Sklep – Michal",
+      "path": "rozvrh-editor-sklep-michal",
+      "subview": true,
+      "back_path": "/lovelace/heating-overview-preview",
+      "type": "sections",
+      "max_columns": 1,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set z=\"sklep_michal\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "entities",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.schedule_enable_sklep_michal",
+                  "name": "Používat rozvrh této zóny"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "custom:scheduler-card",
+              "include": [
+                "input_boolean.sklep_michal_schedule_active"
+              ],
+              "time_step": 15,
+              "title": false,
+              "display_options": {
+                "primary_info": "<b>{action}</b> · {time}",
+                "secondary_info": [
+                  "days",
+                  "additional-tasks"
+                ],
+                "icon": "action"
+              },
+              "customize": {
+                "input_boolean.sklep_michal_schedule_active": {
+                  "name": "Sklep – Michal – časové okno",
+                  "icon": "mdi:radiator",
+                  "actions": [
+                    {
+                      "service": "input_boolean.turn_on",
+                      "name": "Komfort (Topit)",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "service": "input_boolean.turn_off",
+                      "name": "Eco (Netopit)",
+                      "icon": "mdi:leaf"
+                    }
+                  ]
+                }
+              },
+              "show_header_toggle": false,
+              "discover_existing": false,
+              "default_editor": "scheme",
+              "card_mod": {
+                "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rozvrh: Přízemí – Michal",
+      "path": "rozvrh-editor-prizemi-michal",
+      "subview": true,
+      "back_path": "/lovelace/heating-overview-preview",
+      "type": "sections",
+      "max_columns": 1,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set z=\"prizemi_michal\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "entities",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.schedule_enable_prizemi_michal",
+                  "name": "Používat rozvrh této zóny"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "custom:scheduler-card",
+              "include": [
+                "input_boolean.prizemi_michal_schedule_active"
+              ],
+              "time_step": 15,
+              "title": false,
+              "display_options": {
+                "primary_info": "<b>{action}</b> · {time}",
+                "secondary_info": [
+                  "days",
+                  "additional-tasks"
+                ],
+                "icon": "action"
+              },
+              "customize": {
+                "input_boolean.prizemi_michal_schedule_active": {
+                  "name": "Přízemí – Michal – časové okno",
+                  "icon": "mdi:radiator",
+                  "actions": [
+                    {
+                      "service": "input_boolean.turn_on",
+                      "name": "Komfort (Topit)",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "service": "input_boolean.turn_off",
+                      "name": "Eco (Netopit)",
+                      "icon": "mdi:leaf"
+                    }
+                  ]
+                }
+              },
+              "show_header_toggle": false,
+              "discover_existing": false,
+              "default_editor": "scheme",
+              "card_mod": {
+                "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rozvrh: Přízemí – Chodba / WC",
+      "path": "rozvrh-editor-prizemi-chodba-zachod",
+      "subview": true,
+      "back_path": "/lovelace/heating-overview-preview",
+      "type": "sections",
+      "max_columns": 1,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set z=\"prizemi_chodba_zachod\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "entities",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.schedule_enable_prizemi_chodba_zachod",
+                  "name": "Používat rozvrh této zóny"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "custom:scheduler-card",
+              "include": [
+                "input_boolean.prizemi_chodba_zachod_schedule_active"
+              ],
+              "time_step": 15,
+              "title": false,
+              "display_options": {
+                "primary_info": "<b>{action}</b> · {time}",
+                "secondary_info": [
+                  "days",
+                  "additional-tasks"
+                ],
+                "icon": "action"
+              },
+              "customize": {
+                "input_boolean.prizemi_chodba_zachod_schedule_active": {
+                  "name": "Přízemí – Chodba / WC – časové okno",
+                  "icon": "mdi:radiator",
+                  "actions": [
+                    {
+                      "service": "input_boolean.turn_on",
+                      "name": "Komfort (Topit)",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "service": "input_boolean.turn_off",
+                      "name": "Eco (Netopit)",
+                      "icon": "mdi:leaf"
+                    }
+                  ]
+                }
+              },
+              "show_header_toggle": false,
+              "discover_existing": false,
+              "default_editor": "scheme",
+              "card_mod": {
+                "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rozvrh: 1. patro – Kuchyň",
+      "path": "rozvrh-editor-1p-kuchyn",
+      "subview": true,
+      "back_path": "/lovelace/heating-overview-preview",
+      "type": "sections",
+      "max_columns": 1,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set z=\"1p_kuchyn\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "entities",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.schedule_enable_1p_kuchyn",
+                  "name": "Používat rozvrh této zóny"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "custom:scheduler-card",
+              "include": [
+                "input_boolean.1p_kuchyn_schedule_active"
+              ],
+              "time_step": 15,
+              "title": false,
+              "display_options": {
+                "primary_info": "<b>{action}</b> · {time}",
+                "secondary_info": [
+                  "days",
+                  "additional-tasks"
+                ],
+                "icon": "action"
+              },
+              "customize": {
+                "input_boolean.1p_kuchyn_schedule_active": {
+                  "name": "1. patro – Kuchyň – časové okno",
+                  "icon": "mdi:radiator",
+                  "actions": [
+                    {
+                      "service": "input_boolean.turn_on",
+                      "name": "Komfort (Topit)",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "service": "input_boolean.turn_off",
+                      "name": "Eco (Netopit)",
+                      "icon": "mdi:leaf"
+                    }
+                  ]
+                }
+              },
+              "show_header_toggle": false,
+              "discover_existing": false,
+              "default_editor": "scheme",
+              "card_mod": {
+                "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rozvrh: 1. patro – Jídelna",
+      "path": "rozvrh-editor-1p-jidelna",
+      "subview": true,
+      "back_path": "/lovelace/heating-overview-preview",
+      "type": "sections",
+      "max_columns": 1,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set z=\"1p_jidelna\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "entities",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.schedule_enable_1p_jidelna",
+                  "name": "Používat rozvrh této zóny"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "custom:scheduler-card",
+              "include": [
+                "input_boolean.1p_jidelna_schedule_active"
+              ],
+              "time_step": 15,
+              "title": false,
+              "display_options": {
+                "primary_info": "<b>{action}</b> · {time}",
+                "secondary_info": [
+                  "days",
+                  "additional-tasks"
+                ],
+                "icon": "action"
+              },
+              "customize": {
+                "input_boolean.1p_jidelna_schedule_active": {
+                  "name": "1. patro – Jídelna – časové okno",
+                  "icon": "mdi:radiator",
+                  "actions": [
+                    {
+                      "service": "input_boolean.turn_on",
+                      "name": "Komfort (Topit)",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "service": "input_boolean.turn_off",
+                      "name": "Eco (Netopit)",
+                      "icon": "mdi:leaf"
+                    }
+                  ]
+                }
+              },
+              "show_header_toggle": false,
+              "discover_existing": false,
+              "default_editor": "scheme",
+              "card_mod": {
+                "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rozvrh: 1. patro – Chodba",
+      "path": "rozvrh-editor-1p-chodba",
+      "subview": true,
+      "back_path": "/lovelace/heating-overview-preview",
+      "type": "sections",
+      "max_columns": 1,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set z=\"1p_chodba\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "entities",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.schedule_enable_1p_chodba",
+                  "name": "Používat rozvrh této zóny"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "custom:scheduler-card",
+              "include": [
+                "input_boolean.1p_chodba_schedule_active"
+              ],
+              "time_step": 15,
+              "title": false,
+              "display_options": {
+                "primary_info": "<b>{action}</b> · {time}",
+                "secondary_info": [
+                  "days",
+                  "additional-tasks"
+                ],
+                "icon": "action"
+              },
+              "customize": {
+                "input_boolean.1p_chodba_schedule_active": {
+                  "name": "1. patro – Chodba – časové okno",
+                  "icon": "mdi:radiator",
+                  "actions": [
+                    {
+                      "service": "input_boolean.turn_on",
+                      "name": "Komfort (Topit)",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "service": "input_boolean.turn_off",
+                      "name": "Eco (Netopit)",
+                      "icon": "mdi:leaf"
+                    }
+                  ]
+                }
+              },
+              "show_header_toggle": false,
+              "discover_existing": false,
+              "default_editor": "scheme",
+              "card_mod": {
+                "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rozvrh: 1. patro – Koupelna",
+      "path": "rozvrh-editor-1p-koupelna",
+      "subview": true,
+      "back_path": "/lovelace/heating-overview-preview",
+      "type": "sections",
+      "max_columns": 1,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set z=\"1p_koupelna\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "entities",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.schedule_enable_1p_koupelna",
+                  "name": "Používat rozvrh této zóny"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "custom:scheduler-card",
+              "include": [
+                "input_boolean.1p_koupelna_schedule_active"
+              ],
+              "time_step": 15,
+              "title": false,
+              "display_options": {
+                "primary_info": "<b>{action}</b> · {time}",
+                "secondary_info": [
+                  "days",
+                  "additional-tasks"
+                ],
+                "icon": "action"
+              },
+              "customize": {
+                "input_boolean.1p_koupelna_schedule_active": {
+                  "name": "1. patro – Koupelna – časové okno",
+                  "icon": "mdi:radiator",
+                  "actions": [
+                    {
+                      "service": "input_boolean.turn_on",
+                      "name": "Komfort (Topit)",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "service": "input_boolean.turn_off",
+                      "name": "Eco (Netopit)",
+                      "icon": "mdi:leaf"
+                    }
+                  ]
+                }
+              },
+              "show_header_toggle": false,
+              "discover_existing": false,
+              "default_editor": "scheme",
+              "card_mod": {
+                "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rozvrh: 2. patro – Máma",
+      "path": "rozvrh-editor-2p-mama",
+      "subview": true,
+      "back_path": "/lovelace/heating-overview-preview",
+      "type": "sections",
+      "max_columns": 1,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set z=\"2p_mama\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "entities",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.schedule_enable_2p_mama",
+                  "name": "Používat rozvrh této zóny"
+                }
+              ],
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            },
+            {
+              "type": "custom:scheduler-card",
+              "include": [
+                "input_boolean.2p_mama_schedule_active"
+              ],
+              "time_step": 15,
+              "title": false,
+              "display_options": {
+                "primary_info": "<b>{action}</b> · {time}",
+                "secondary_info": [
+                  "days",
+                  "additional-tasks"
+                ],
+                "icon": "action"
+              },
+              "customize": {
+                "input_boolean.2p_mama_schedule_active": {
+                  "name": "2. patro – Máma – časové okno",
+                  "icon": "mdi:radiator",
+                  "actions": [
+                    {
+                      "service": "input_boolean.turn_on",
+                      "name": "Komfort (Topit)",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "service": "input_boolean.turn_off",
+                      "name": "Eco (Netopit)",
+                      "icon": "mdi:leaf"
+                    }
+                  ]
+                }
+              },
+              "show_header_toggle": false,
+              "discover_existing": false,
+              "default_editor": "scheme",
+              "card_mod": {
+                "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n"
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "card_mod": {
+                "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
+              }
+            }
+          ]
         }
       ]
     }
