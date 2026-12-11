@@ -140,6 +140,19 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                     actual['action'] = [a for a in actual['action'] if a.get('alias') != 'Zámek končí po 10 minutách, obnova pokračuje do ověření']
                     # Only this reviewed source delta is permitted; historical
                     # snapshots and all other automation actions/states stay intact.
+                    opening = actual["action"][3]["then"]
+                    stamp_index = next(i for i, step in enumerate(opening) if
+                        step.get("target", {}).get("entity_id") ==
+                        "input_datetime.heating_flow_relief_started_at")
+                    state_index = next(i for i, step in enumerate(opening) if
+                        step.get("data", {}).get("option") == "EMERGENCY_COOLING")
+                    self.assertLess(stamp_index, state_index)
+                    stamp = opening.pop(stamp_index)
+                    path_clear = next(i for i, step in enumerate(opening) if
+                        step.get("action") == "input_boolean.turn_off" and
+                        step.get("target", {}).get("entity_id") ==
+                        "input_boolean.heating_flow_paths_verified_v4")
+                    opening.insert(path_clear + 1, stamp)
                     expected["conditions"] = [{
                         "condition": "template",
                         "value_template": FLOW_BUSY_EMERGENCY_GUARD,
