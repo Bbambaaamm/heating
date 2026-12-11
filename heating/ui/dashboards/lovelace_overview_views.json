@@ -1394,17 +1394,6 @@
                   "card_mod": {
                     "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
                   }
-                },
-                {
-                  "type": "markdown",
-                  "content": "[**Otevřít samostatný editor →**](/lovelace/rozvrh-editor-sklep-michal)",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": "auto"
-                  },
-                  "card_mod": {
-                    "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
-                  }
                 }
               ]
             }
@@ -1597,17 +1586,6 @@
                   "card_mod": {
                     "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
                   }
-                },
-                {
-                  "type": "markdown",
-                  "content": "[**Otevřít samostatný editor →**](/lovelace/rozvrh-editor-prizemi-michal)",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": "auto"
-                  },
-                  "card_mod": {
-                    "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
-                  }
                 }
               ]
             },
@@ -1782,17 +1760,6 @@
                 {
                   "type": "markdown",
                   "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": "auto"
-                  },
-                  "card_mod": {
-                    "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "content": "[**Otevřít samostatný editor →**](/lovelace/rozvrh-editor-prizemi-chodba-zachod)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -1992,17 +1959,6 @@
                   "card_mod": {
                     "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
                   }
-                },
-                {
-                  "type": "markdown",
-                  "content": "[**Otevřít samostatný editor →**](/lovelace/rozvrh-editor-1p-kuchyn)",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": "auto"
-                  },
-                  "card_mod": {
-                    "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
-                  }
                 }
               ]
             },
@@ -2177,17 +2133,6 @@
                 {
                   "type": "markdown",
                   "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": "auto"
-                  },
-                  "card_mod": {
-                    "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "content": "[**Otevřít samostatný editor →**](/lovelace/rozvrh-editor-1p-jidelna)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -2376,17 +2321,6 @@
                   "card_mod": {
                     "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
                   }
-                },
-                {
-                  "type": "markdown",
-                  "content": "[**Otevřít samostatný editor →**](/lovelace/rozvrh-editor-1p-chodba)",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": "auto"
-                  },
-                  "card_mod": {
-                    "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
-                  }
                 }
               ]
             },
@@ -2561,17 +2495,6 @@
                 {
                   "type": "markdown",
                   "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": "auto"
-                  },
-                  "card_mod": {
-                    "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "content": "[**Otevřít samostatný editor →**](/lovelace/rozvrh-editor-1p-koupelna)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
@@ -2764,17 +2687,6 @@
                 {
                   "type": "markdown",
                   "content": "**Upravit:** klepni na pravidlo. Čas v seznamu patří nejbližšímu úseku; celý den ukazuje přehled nahoře. Přepínač u řádku zapíná nebo pozastavuje celé pravidlo.",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": "auto"
-                  },
-                  "card_mod": {
-                    "style": "ha-card {border-radius:20px;border:1px solid rgba(15,118,110,.25);background:linear-gradient(130deg,rgba(15,118,110,.10),transparent 85%),var(--ha-card-background,var(--card-background-color));}"
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "content": "[**Otevřít samostatný editor →**](/lovelace/rozvrh-editor-2p-mama)",
                   "grid_options": {
                     "columns": 12,
                     "rows": "auto"
