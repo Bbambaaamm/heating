@@ -7,7 +7,8 @@ Vzhled vychází z uživatelem vybraného tmavého tyrkysového týdenního rozv
 
 Implementace rozvrhu pro osm existujících místnostních popupů. Explicitní konfigurace
 karet povoluje editaci; výchozí nastavení komponenty samotné zůstává pouze pro čtení.
-Původní editor Scheduleru je zachovaný. Instalace mění pouze frontend resource a
+Starý duplicitní editor v místnostních oknech je odstraněný. Integrace Scheduler
+a všechna uložená pravidla zůstávají zachované. Instalace mění pouze frontend resource a
 obsah těchto popupů, žádné regulační či bezpečnostní automatizace ani pravidla.
 
 Offline `index.html` používá smyšlená data. Soukromé live podklady se nepublikují.
@@ -46,7 +47,8 @@ režimů, zónového povolení a ochran nadále určuje původní regulace.
 Editovatelné jsou jen úplné opakované denní plány s pokrytím 00:00–24:00,
 jedním cílovým booleanem a jednou akcí ON/OFF na úsek. Podmínky, více akcí,
 neznámé parametry, astronomické časy, sekundy a neúplné úseky se nezjednodušují:
-editace je odmítnutá a zůstává původní editor Scheduleru.
+editace je odmítnutá. Takový plán vyžaduje samostatnou úpravu v nástroji Scheduleru;
+nové rozhraní jeho akce ani podmínky nepřepisuje.
 Jednorázové plány se rovněž neupravují tímto editorem.
 
 Před uložením se pravidlo znovu načte a porovná s původním snímkem. Zápis
@@ -66,8 +68,8 @@ Noční interval zadejte jako část do 24:00 a druhé pravidlo od 00:00 další
 1. Přes autorizované čtecí rozhraní exportovat úplné Scheduler konfigurace a
    inventuru registru včetně zakázaných entit; porovnat všechny cíle a podmínky.
 2. Čerstvě načíst `heating-panel`, uchovat jeho přesný původní JSON a hash.
-   Připravená změna zasahuje jen osm popupů `#rozvrh_<zona>`; původní Scheduler
-   zůstává jako dostupný editor. Nepřepisovat celý panel starým snímkem.
+   Změna zasahuje osm popupů `#rozvrh_<zona>` v obou panelech a existující
+   samostatné editory Přehledu. Nepřepisovat celý panel starým snímkem.
 3. Vytvořit z `schedule-core.js` + `weekly-schedule-card.js` bundle:
    `node heating/ui/weekly-schedule/build.cjs`.
    Hostovat `heating-weekly-schedule.js` přes schválené resource API / `/config/www/`

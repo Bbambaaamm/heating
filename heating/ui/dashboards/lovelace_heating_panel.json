@@ -6755,51 +6755,6 @@
                   "name": "Michal",
                   "floor": "Sklep",
                   "read_only": false
-                },
-                {
-                  "type": "heading",
-                  "heading": "Původní editor Scheduleru",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.sklep_michal_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.sklep_michal_schedule_active": {
-                      "name": "Sklep – Michal – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n\nha-card{--ha-card-background:rgba(14,22,29,.96);--card-background-color:rgba(14,22,29,.96);--primary-text-color:#eef4f8;--secondary-text-color:#91a4b0;color:#eaf1f5!important;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(10,16,22,.98))!important;border:1px solid rgba(125,164,188,.13)!important;border-radius:16px!important;box-shadow:none!important}ha-markdown,.card-content,.name,.state{color:#eaf1f5!important}"
-                  }
                 }
               ]
             }
@@ -7021,51 +6976,6 @@
                   "name": "Michal",
                   "floor": "Přízemí",
                   "read_only": false
-                },
-                {
-                  "type": "heading",
-                  "heading": "Původní editor Scheduleru",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.prizemi_michal_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.prizemi_michal_schedule_active": {
-                      "name": "Přízemí – Michal – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n\nha-card{--ha-card-background:rgba(14,22,29,.96);--card-background-color:rgba(14,22,29,.96);--primary-text-color:#eef4f8;--secondary-text-color:#91a4b0;color:#eaf1f5!important;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(10,16,22,.98))!important;border:1px solid rgba(125,164,188,.13)!important;border-radius:16px!important;box-shadow:none!important}ha-markdown,.card-content,.name,.state{color:#eaf1f5!important}"
-                  }
                 }
               ]
             },
@@ -7090,51 +7000,6 @@
                   "name": "Chodba / WC",
                   "floor": "Přízemí",
                   "read_only": false
-                },
-                {
-                  "type": "heading",
-                  "heading": "Původní editor Scheduleru",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.prizemi_chodba_zachod_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.prizemi_chodba_zachod_schedule_active": {
-                      "name": "Přízemí – Chodba / WC – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n\nha-card{--ha-card-background:rgba(14,22,29,.96);--card-background-color:rgba(14,22,29,.96);--primary-text-color:#eef4f8;--secondary-text-color:#91a4b0;color:#eaf1f5!important;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(10,16,22,.98))!important;border:1px solid rgba(125,164,188,.13)!important;border-radius:16px!important;box-shadow:none!important}ha-markdown,.card-content,.name,.state{color:#eaf1f5!important}"
-                  }
                 }
               ]
             }
@@ -7356,51 +7221,6 @@
                   "name": "Kuchyň",
                   "floor": "1. patro",
                   "read_only": false
-                },
-                {
-                  "type": "heading",
-                  "heading": "Původní editor Scheduleru",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.1p_kuchyn_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.1p_kuchyn_schedule_active": {
-                      "name": "1. patro – Kuchyň – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n\nha-card{--ha-card-background:rgba(14,22,29,.96);--card-background-color:rgba(14,22,29,.96);--primary-text-color:#eef4f8;--secondary-text-color:#91a4b0;color:#eaf1f5!important;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(10,16,22,.98))!important;border:1px solid rgba(125,164,188,.13)!important;border-radius:16px!important;box-shadow:none!important}ha-markdown,.card-content,.name,.state{color:#eaf1f5!important}"
-                  }
                 }
               ]
             },
@@ -7425,51 +7245,6 @@
                   "name": "Jídelna",
                   "floor": "1. patro",
                   "read_only": false
-                },
-                {
-                  "type": "heading",
-                  "heading": "Původní editor Scheduleru",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.1p_jidelna_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.1p_jidelna_schedule_active": {
-                      "name": "1. patro – Jídelna – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n\nha-card{--ha-card-background:rgba(14,22,29,.96);--card-background-color:rgba(14,22,29,.96);--primary-text-color:#eef4f8;--secondary-text-color:#91a4b0;color:#eaf1f5!important;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(10,16,22,.98))!important;border:1px solid rgba(125,164,188,.13)!important;border-radius:16px!important;box-shadow:none!important}ha-markdown,.card-content,.name,.state{color:#eaf1f5!important}"
-                  }
                 }
               ]
             },
@@ -7672,51 +7447,6 @@
                   "name": "Chodba",
                   "floor": "1. patro",
                   "read_only": false
-                },
-                {
-                  "type": "heading",
-                  "heading": "Původní editor Scheduleru",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.1p_chodba_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.1p_chodba_schedule_active": {
-                      "name": "1. patro – Chodba – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n\nha-card{--ha-card-background:rgba(14,22,29,.96);--card-background-color:rgba(14,22,29,.96);--primary-text-color:#eef4f8;--secondary-text-color:#91a4b0;color:#eaf1f5!important;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(10,16,22,.98))!important;border:1px solid rgba(125,164,188,.13)!important;border-radius:16px!important;box-shadow:none!important}ha-markdown,.card-content,.name,.state{color:#eaf1f5!important}"
-                  }
                 }
               ]
             },
@@ -7741,51 +7471,6 @@
                   "name": "Koupelna",
                   "floor": "1. patro",
                   "read_only": false
-                },
-                {
-                  "type": "heading",
-                  "heading": "Původní editor Scheduleru",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.1p_koupelna_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.1p_koupelna_schedule_active": {
-                      "name": "1. patro – Koupelna – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n\nha-card{--ha-card-background:rgba(14,22,29,.96);--card-background-color:rgba(14,22,29,.96);--primary-text-color:#eef4f8;--secondary-text-color:#91a4b0;color:#eaf1f5!important;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(10,16,22,.98))!important;border:1px solid rgba(125,164,188,.13)!important;border-radius:16px!important;box-shadow:none!important}ha-markdown,.card-content,.name,.state{color:#eaf1f5!important}"
-                  }
                 }
               ]
             }
@@ -7918,51 +7603,6 @@
                   "name": "Máma",
                   "floor": "2. patro",
                   "read_only": false
-                },
-                {
-                  "type": "heading",
-                  "heading": "Původní editor Scheduleru",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:scheduler-card",
-                  "include": [
-                    "input_boolean.2p_mama_schedule_active"
-                  ],
-                  "time_step": 15,
-                  "title": false,
-                  "display_options": {
-                    "primary_info": "<b>{action}</b> · {time}",
-                    "secondary_info": [
-                      "days",
-                      "additional-tasks"
-                    ],
-                    "icon": "action"
-                  },
-                  "customize": {
-                    "input_boolean.2p_mama_schedule_active": {
-                      "name": "2. patro – Máma – časové okno",
-                      "icon": "mdi:radiator",
-                      "actions": [
-                        {
-                          "service": "input_boolean.turn_on",
-                          "name": "Komfort (Topit)",
-                          "icon": "mdi:fire"
-                        },
-                        {
-                          "service": "input_boolean.turn_off",
-                          "name": "Eco (Netopit)",
-                          "icon": "mdi:leaf"
-                        }
-                      ]
-                    }
-                  },
-                  "show_header_toggle": false,
-                  "discover_existing": false,
-                  "default_editor": "scheme",
-                  "card_mod": {
-                    "style": "/* Pouze vzhled; žádná změna akcí rozvrhů. */\n:host {\n  --primary-color: #77d6c7;\n  --accent-color: #77d6c7;\n  --state-switch-active-color: #77d6c7;\n  --switch-checked-color: #77d6c7;\n  --switch-checked-button-color: #77d6c7;\n  --switch-checked-track-color: #286d62;\n  --mdc-theme-primary: #77d6c7;\n  --mdc-theme-secondary: #77d6c7;\n  --ha-card-border-radius: 20px;\n  --ha-card-border-color: rgba(94,234,212,.17);\n  --ha-card-box-shadow: none;\n}\nha-card {\n  border-radius: 20px !important;\n  border: 1px solid rgba(94,234,212,.17) !important;\n  background: linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.035) 85%),var(--ha-card-background,var(--card-background-color)) !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;\n}\n.card-content { padding: 12px 14px !important; }\n.card-actions { padding: 10px 16px !important; border-top: 1px solid rgba(94,234,212,.12) !important; }\nha-button, mwc-button { --mdc-theme-primary: #77d6c7; --ha-color-primary-40: #77d6c7; border-radius: 12px; min-height: 44px; }\n\nha-card{--ha-card-background:rgba(14,22,29,.96);--card-background-color:rgba(14,22,29,.96);--primary-text-color:#eef4f8;--secondary-text-color:#91a4b0;color:#eaf1f5!important;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(10,16,22,.98))!important;border:1px solid rgba(125,164,188,.13)!important;border-radius:16px!important;box-shadow:none!important}ha-markdown,.card-content,.name,.state{color:#eaf1f5!important}"
-                  }
                 }
               ]
             }
