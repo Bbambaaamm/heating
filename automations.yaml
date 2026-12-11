@@ -1373,7 +1373,7 @@
         -
           variables:
             now_ts: "{{ as_timestamp(now()) | int }}"
-            baselines: "{{ [states('sensor.sklep_michal_pocet_kroku_motoru')|int, states('sensor.prizemi_michal_pocet_kroku_motoru')|int, states('sensor.prizemi_chodba_zachod_pocet_kroku_motoru')|int, states('sensor.1p_jidelna_pocet_kroku_motoru')|int, states('sensor.1p_kuchyn_pocet_kroku_motoru')|int, states('sensor.1p_koupelna_pocet_kroku_motoru')|int, states('sensor.1p_chodba_pocet_kroku_motoru')|int, states('sensor.2p_mama_pocet_kroku_motoru')|int] }}"
+            baselines: "{{ [states('sensor.sklep_michal_pocet_kroku_motoru')|int(2147483647), states('sensor.prizemi_michal_pocet_kroku_motoru')|int(2147483647), states('sensor.prizemi_chodba_zachod_pocet_kroku_motoru')|int(2147483647), states('sensor.1p_jidelna_pocet_kroku_motoru')|int(2147483647), states('sensor.1p_kuchyn_pocet_kroku_motoru')|int(2147483647), states('sensor.1p_koupelna_pocet_kroku_motoru')|int(2147483647), states('sensor.1p_chodba_pocet_kroku_motoru')|int(2147483647), states('sensor.2p_mama_pocet_kroku_motoru')|int(2147483647)] }}"
         -
           action: "input_datetime.set_datetime"
           target:
