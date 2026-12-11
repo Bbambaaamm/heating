@@ -147,6 +147,12 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                     state_index = next(i for i, step in enumerate(opening) if
                         step.get("data", {}).get("option") == "EMERGENCY_COOLING")
                     self.assertLess(stamp_index, state_index)
+                    baseline = next(step["variables"] for step in opening if
+                        "baselines" in step.get("variables", {}))
+                    self.assertEqual(
+                        baseline["baselines"].count("|int(2147483647)"), 8)
+                    baseline["baselines"] = baseline["baselines"].replace(
+                        "|int(2147483647)", "|int")
                     stamp = opening.pop(stamp_index)
                     path_clear = next(i for i, step in enumerate(opening) if
                         step.get("action") == "input_boolean.turn_off" and
