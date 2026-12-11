@@ -1381,6 +1381,12 @@
           data:
             timestamp: "{{ now_ts }}"
         -
+          action: "input_select.select_option"
+          target:
+            entity_id: "input_select.heating_flow_state_v4"
+          data:
+            option: "EMERGENCY_COOLING"
+        -
           action: "input_boolean.turn_on"
           target:
             entity_id: "input_boolean.heating_flow_relief_mode"
@@ -1400,12 +1406,6 @@
           action: "input_boolean.turn_off"
           target:
             entity_id: "input_boolean.heating_flow_paths_verified_v4"
-        -
-          action: "input_select.select_option"
-          target:
-            entity_id: "input_select.heating_flow_state_v4"
-          data:
-            option: "EMERGENCY_COOLING"
         -
           if:
             -
