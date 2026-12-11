@@ -226,6 +226,8 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.h.hass.bus.async_fire('heating_flow_v4_force_emergency')
         await self.h.hass.async_block_till_done()
         self.assertEqual(self.state(FLOW), 'EMERGENCY_COOLING')
+        self.assertEqual(self.state('switch.kotel_rele_spinac'), 'off')
+        self.assertEqual(self.state('input_boolean.heating_flow_paths_verified_v4'), 'off')
         self.assertEqual(len(self.h.writes('timer', 'start')), 1)
         self.assertEqual(self.state(TIMER), 'active')
 
