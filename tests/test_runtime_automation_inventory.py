@@ -126,6 +126,13 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                     # read again on October 28 while fixing its OFF peer.
                     reviewed = json.loads((ROOT / "docs/v4-relay-policy-config-2026-10-28.json").read_text())
                     expected = reviewed["objects"]["automation.kotel_v4_bezpecny_start_podle_politiky"]["config"]
+                if snapshot["id"] == "1790189549824":
+                    # The Git-only manual-OFF priority fix moves the existing
+                    # user-context branch before the two-second debounce.
+                    self.assertIn("choose", actual["action"][0])
+                    self.assertIn("if", actual["action"][1])
+                    actual["action"][0], actual["action"][1] = (
+                        actual["action"][1], actual["action"][0])
                 if snapshot["id"] == "1790189620167":
                     # Preserve the old snapshot boundary around the new timeout
                     # branch; its behavior has independent native HA regressions.
