@@ -1,0 +1,130 @@
+{
+  "warm_40": {
+    "episodes": 122,
+    "commands": 70,
+    "commands_without_code_5m": 60,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 8
+  },
+  "warm_45": {
+    "episodes": 122,
+    "commands": 69,
+    "commands_without_code_5m": 60,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 8
+  },
+  "warm_50": {
+    "episodes": 122,
+    "commands": 68,
+    "commands_without_code_5m": 59,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 8
+  },
+  "warm_55": {
+    "episodes": 122,
+    "commands": 64,
+    "commands_without_code_5m": 55,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 8
+  },
+  "warm_60": {
+    "episodes": 122,
+    "commands": 60,
+    "commands_without_code_5m": 52,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 8
+  },
+  "warm_65": {
+    "episodes": 122,
+    "commands": 22,
+    "commands_without_code_5m": 15,
+    "overheats": 8,
+    "matched_overheats": 7,
+    "timely_overheats": 7
+  },
+  "warm_70": {
+    "episodes": 122,
+    "commands": 1,
+    "commands_without_code_5m": 0,
+    "overheats": 8,
+    "matched_overheats": 1,
+    "timely_overheats": 1
+  },
+  "rising_after_stop_2": {
+    "episodes": 122,
+    "commands": 73,
+    "commands_without_code_5m": 65,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 6
+  },
+  "combined_2": {
+    "episodes": 122,
+    "commands": 58,
+    "commands_without_code_5m": 50,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 6
+  },
+  "rising_after_stop_5": {
+    "episodes": 122,
+    "commands": 71,
+    "commands_without_code_5m": 63,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 3
+  },
+  "combined_5": {
+    "episodes": 122,
+    "commands": 58,
+    "commands_without_code_5m": 50,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 3
+  },
+  "rising_after_stop_10": {
+    "episodes": 122,
+    "commands": 61,
+    "commands_without_code_5m": 53,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 2
+  },
+  "combined_10": {
+    "episodes": 122,
+    "commands": 50,
+    "commands_without_code_5m": 42,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 2
+  },
+  "rising_after_stop_15": {
+    "episodes": 122,
+    "commands": 49,
+    "commands_without_code_5m": 41,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 2
+  },
+  "combined_15": {
+    "episodes": 122,
+    "commands": 41,
+    "commands_without_code_5m": 33,
+    "overheats": 8,
+    "matched_overheats": 8,
+    "timely_overheats": 2
+  },
+  "selected_candidate_parameters": {
+    "threshold_exclusive_c": 60,
+    "rate_k_per_min": 5,
+    "hold_seconds": 180,
+    "lead_budget_s": 60,
+    "status": "OFFLINE_ONLY_NOT_VALIDATED",
+    "selection": "Exploratory grid; no candidate qualifies for autonomous activation."
+  }
+}
