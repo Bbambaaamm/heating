@@ -25,6 +25,7 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
             FLOW: "HARD_LOCKOUT", LOCK: "on", MASTER: "off", TIMER: "active",
             "input_boolean.heating_service_mode": "off",
             "input_boolean.heating_restore_verified": "on",
+            "input_boolean.heating_flow_paths_verified_v4": "on",
             "input_boolean.heating_fault_recovery_pending": "off",
             "input_boolean.heating_flow_relief_mode": "off",
             "input_boolean.heating_flow_relief_resume_armed": "on",
