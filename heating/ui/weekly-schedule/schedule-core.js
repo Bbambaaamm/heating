@@ -76,7 +76,7 @@
     return DAYS.map((d,day)=>{
       const date=new Date(base);date.setUTCDate(base.getUTCDate()+day);const iso=date.toISOString().slice(0,10);
       const intervals=[],unknown=[];
-      rules.forEach(rule=>{ const info=inspect(rule,helper); if(info.errors.length){unknown.push(rule.schedule_id);return;} if(rule.enabled===false||!dayMatches(rule,day,iso,now.iso,workday))return;info.intervals.forEach(i=>intervals.push({...i,ruleId:rule.schedule_id})); });
+      rules.forEach(rule=>{ if(rule.enabled===false)return;const info=inspect(rule,helper); if(info.errors.length){unknown.push(rule.schedule_id);return;} if(!dayMatches(rule,day,iso,now.iso,workday))return;info.intervals.forEach(i=>intervals.push({...i,ruleId:rule.schedule_id})); });
       return {day,iso,intervals,unknown};
     });
   }
@@ -85,8 +85,9 @@
   }
   function segments(intervals){const out=[];for(const v of intervals.slice().sort((a,b)=>a.start-b.start)){const last=out.at(-1);if(last&&v.start<=last.end){last.end=Math.max(last.end,v.end);last.sources.push(v);}else out.push({...v,sources:[v]});}return out;}
   function nextTransition(rules,helper,date=new Date(),tz='Europe/Prague',enabled=true,workday) {
-    if(!enabled || rules.some(r=>inspect(r,helper).errors.length))return null;
-    const today=zoned(date,tz), parsed=rules.filter(r=>r.enabled!==false).map(r=>({r,windows:inspect(r,helper).intervals}));
+    const enabledRules=rules.filter(r=>r.enabled!==false);
+    if(!enabled || enabledRules.some(r=>inspect(r,helper).errors.length))return null;
+    const today=zoned(date,tz), parsed=enabledRules.map(r=>({r,windows:inspect(r,helper).intervals}));
     function active(timestamp){const n=zoned(new Date(timestamp),tz);return parsed.some(({r,windows})=>dayMatches(r,n.day,n.iso,today.iso,workday)&&windows.some(v=>n.minute>=v.start&&n.minute<v.end));}
     const candidates=new Set(),base=new Date(today.iso+'T12:00:00Z');
     for(let d=0;d<=8;d++){
@@ -97,6 +98,12 @@
         for(const candidate of [epoch-3600000,epoch,epoch+3600000]){const n=zoned(new Date(candidate),tz);if(n.iso===iso&&n.minute===minute&&candidate>date.getTime())candidates.add(candidate);}
       }
     }
+    // Comfort may change at a timezone clock jump, even when no endpoint exists
+    // at that instant (a skipped spring start or an autumn re-entry).
+    const offset=ts=>{const n=zoned(new Date(ts),tz);return Date.parse(n.iso+'T'+clock(n.minute)+':00Z')-Math.floor(ts/60000)*60000;};
+    const begin=Math.floor(date.getTime()/60000)*60000,step=6*3600000;
+    let previous=begin,previousOffset=offset(begin);
+    for(let ts=begin+step;ts<=begin+8*86400000;ts+=step){const nextOffset=offset(ts);if(nextOffset!==previousOffset){let lo=previous,hi=ts;while(hi-lo>60000){const mid=Math.floor((lo+hi)/120000)*60000;if(offset(mid)===previousOffset)lo=mid;else hi=mid;}if(hi>date.getTime())candidates.add(hi);}previous=ts;previousOffset=nextOffset;}
     for(const ts of [...candidates].sort((a,b)=>a-b))if(active(ts)!==active(ts-60000))return {minutes:Math.ceil((ts-date.getTime())/60000),comfort:active(ts),timestamp:ts};
     return null;
   }

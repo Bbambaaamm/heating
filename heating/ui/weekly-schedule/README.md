@@ -91,9 +91,14 @@ odkazovat. Rozvrhy ani regulační konfigurace se při instalaci či návratu ne
 
 ## Testy
 
-`node --test heating/ui/weekly-schedule/core.test.cjs`
+`node --test heating/ui/weekly-schedule/core.test.cjs heating/ui/weekly-schedule/card.test.cjs`
 
 Ochranné kontroly projektu: `python scripts/run_protective_checks.py`
 (na Windows může být potřeba `PYTHONUTF8=1`).
 Prohlížečové testy a screenshoty jsou v místním předávacím balíku; simulují HA
 transport a neprokazují skutečné nasazení nebo fyzické chování topení.
+
+Obnova dat dokončená během otevřeného editoru nebo tažení nepřekresluje aktivní
+interakci. Dotykové gesto vlastní skutečný cíl `.bar` přes `touch-action: none`.
+Odpočet zahrnuje i samotné skoky hodin při DST a vypnutá pravidla neblokují
+vyhodnocení ostatních povolených plánů. Tyto případy mají regresní testy.

@@ -2,7 +2,7 @@
   "resource_type": "module",
   "delivery": "inline-data-uri",
   "content_file": "heating-weekly-schedule.js",
-  "sha256": "4bffe772e283f4eabcfc2e61f2c801d40477c0fd7850b437eeb71b562e256061",
+  "sha256": "14bbe13bb32784d0b23be772a33cb74ce796867dbf0e161c078d1a850636608b",
   "card_type": "custom:heating-weekly-schedule",
   "read_only": false,
   "dashboard_source": "../dashboards/lovelace_heating_panel.json",

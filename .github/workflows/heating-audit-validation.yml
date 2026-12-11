@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test schedule display and editor boundaries
-        run: node --test heating/ui/weekly-schedule/core.test.cjs
+        run: node --test heating/ui/weekly-schedule/core.test.cjs heating/ui/weekly-schedule/card.test.cjs
       - name: Verify reproducible frontend bundle
         run: |
           node heating/ui/weekly-schedule/build.cjs
