@@ -3,13 +3,17 @@
 Samostatná karta `custom:heating-weekly-schedule` a offline prototyp `index.html`.
 Vzhled vychází z uživatelem vybraného tmavého tyrkysového týdenního rozvrhu.
 
-## Stav
+## Stav a rozsah
 
-- Q1: vizuální návrh je implementovaný stejnou komponentou jako prototyp.
-- Q2: offline editor, více intervalů, změna hranic po 15 minutách, přesné časy,
-  aktivní den, časová čára, teploty a odpočet. Změny se ukládají jen v prohlížeči.
-- Q3: kandidát pro všech osm popupů, standardně `read_only: true`.
-  **Není nasazený do HA.** Přístup v této relaci je pouze pro čtení.
+Implementace rozvrhu pro osm existujících místnostních popupů. Explicitní konfigurace
+karet povoluje editaci; výchozí nastavení komponenty samotné zůstává pouze pro čtení.
+Původní editor Scheduleru je zachovaný. Instalace mění pouze frontend resource a
+obsah těchto popupů, žádné regulační či bezpečnostní automatizace ani pravidla.
+
+Offline `index.html` používá smyšlená data. Soukromé live podklady se nepublikují.
+Nativní ukládání, více intervalů, půlnoc a zachování vypnutého stavu a datumových
+omezení byly ověřené na izolovaném testovacím plánu bez vazby na zařízení.
+Kontrolní manifest resource je v `resource-manifest.json`.
 
 ## Zdroje a význam
 
@@ -25,8 +29,9 @@ smyšlená ukázková data. Soukromý audit a jeho snímky zůstávají mimo ten
 repozitář. Pro nasazení je nutné uzavřít úplnou inventuru přes autorizované čtení.
 
 Denní souhrn, týden a odpočet používají stejný model; překryvy komfortu z více
-pravidel se slučují jako OR. Osy ponechávají jednotlivá pravidla oddělená, aby šlo
-upravit jejich skutečný původ. Časy používají časovou zónu HA, nikoli telefonu.
+pravidel se slučují jako OR. Každý den má jediný řádek. Navazující a překrývající se komfortní úseky se vizuálně
+spojují; jejich původní pravidla se nemění. Sloučený úsek s více zdroji se upravuje
+v seznamu původních pravidel. Časy používají časovou zónu HA, nikoli telefonu.
 Odpočet pracuje se skutečnými časovými okamžiky přes půlnoc a DST.
 `workday`/`weekend` respektují chování Scheduleru 3.3.9; v této instalaci nebyl
 nalezen `binary_sensor.workday_sensor`, takže platí jeho fallback Po–Pá / So–Ne.
@@ -45,14 +50,18 @@ editace je odmítnutá a zůstává původní editor Scheduleru.
 Jednorázové plány se rovněž neupravují tímto editorem.
 
 Před uložením se pravidlo znovu načte a porovná s původním snímkem. Zápis
-`POST scheduler/edit` nese jen `schedule_id`, `timeslots` a `weekdays`.
-Po zápisu se úseky, dny a zachovaná metadata načtou a porovnají. Není žádné slepé
+`scheduler.edit` nese `entity_id`, `timeslots`, `weekdays` a nezměněné
+`start_date`/`end_date`. Datumová omezení se předávají výslovně, protože jejich
+vynechání ve schématu Scheduleru znamená reset na null.
+Po zápisu se úseky, dny a zachovaná metadata načtou a porovnají. Porovnání
+normalizuje prázdné výchozí vlastnosti doplňované backendem a z konfliktů vylučuje
+pouze vypočtené timestamps/next_entries. Není žádné slepé
 opakování po chybě. API neposkytuje atomický compare-and-swap: velmi úzký souběh
 mezi předběžnou kontrolou a zápisem zůstává omezením a vyžaduje kontrolu výsledku.
 Změna sdíleného pravidla platí pro všechny jeho dny a editor to výslovně uvádí.
 Noční interval zadejte jako část do 24:00 a druhé pravidlo od 00:00 dalšího dne.
 
-## Instalace po uzavření blokací
+## Reprodukovatelná instalace a kontrola
 
 1. Přes autorizované čtecí rozhraní exportovat úplné Scheduler konfigurace a
    inventuru registru včetně zakázaných entit; porovnat všechny cíle a podmínky.
@@ -65,8 +74,8 @@ Noční interval zadejte jako část do 24:00 a druhé pravidlo od 00:00 další
    a registrovat module URL s verzí, například
    `/local/heating-weekly-schedule.js?v=20261211-1`. Bez importů a externích knihoven.
 4. Přes dashboard API aplikovat ověřený rozdíl. Nikdy neupravovat `.storage` přímo.
-   Nejprve ponechat `read_only: true`. Pro úplnou funkci editoru je potřeba výslovně
-   povolený zápis a po ověření úplných pravidel nastavit `read_only: false`.
+   Při prvním ověření ponechat `read_only: true`; po úplné inventuře a izolovaném
+   akceptačním testu použít `read_only: false`, jak uvádí zdrojový dashboard.
 5. Ověřit kartu v HA na telefonu i desktopu, všech osm místností, chyby spojení,
    editaci a více intervalů v izolovaném testovacím plánu. Živé časové plány
    nepřepisovat jen kvůli testu. Neprovádět testovací povely relé nebo TRV.

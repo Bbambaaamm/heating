@@ -5,6 +5,10 @@
   const LABELS = ['Po','Út','St','Čt','Pá','So','Ne'];
   const clone = x => JSON.parse(JSON.stringify(x));
   const canonical = x => JSON.stringify(x, function(k,v) { return v && !Array.isArray(v) && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v; });
+  // Scheduler fills empty optional fields when reading persisted timeslots.
+  const normalizeSlots = slots => (slots||[]).map(s=>({...s,conditions:s.conditions||[],condition_type:s.condition_type??null,track_conditions:s.track_conditions??false,actions:(s.actions||[]).map(a=>({...a,service_data:a.service_data||{}}))}));
+  function persistentRule(rule){if(!rule)return rule;const r=clone(rule);delete r.next_entries;delete r.timestamps;r.timeslots=normalizeSlots(r.timeslots);return r;}
+  function editPayload(fresh,next){return {entity_id:fresh.entity_id,timeslots:clone(next.timeslots),weekdays:clone(next.weekdays),start_date:fresh.start_date??null,end_date:fresh.end_date??null};}
   function minute(s, end = false) {
     if (!/^(\d{2}):(\d{2})(?::00)?$/.test(s || '')) throw Error('Použijte čas HH:MM; sekundy musí být nula.');
     const [h,m] = s.split(':').map(Number);
@@ -79,6 +83,7 @@
   function merge(intervals) {
     const out=[];for(const v of intervals.slice().sort((a,b)=>a.start-b.start)){const last=out.at(-1);if(last&&v.start<=last.end)last.end=Math.max(last.end,v.end);else out.push({start:v.start,end:v.end});}return out;
   }
+  function segments(intervals){const out=[];for(const v of intervals.slice().sort((a,b)=>a.start-b.start)){const last=out.at(-1);if(last&&v.start<=last.end){last.end=Math.max(last.end,v.end);last.sources.push(v);}else out.push({...v,sources:[v]});}return out;}
   function nextTransition(rules,helper,date=new Date(),tz='Europe/Prague',enabled=true,workday) {
     if(!enabled || rules.some(r=>inspect(r,helper).errors.length))return null;
     const today=zoned(date,tz), parsed=rules.filter(r=>r.enabled!==false).map(r=>({r,windows:inspect(r,helper).intervals}));
@@ -95,6 +100,6 @@
     for(const ts of [...candidates].sort((a,b)=>a-b))if(active(ts)!==active(ts-60000))return {minutes:Math.ceil((ts-date.getTime())/60000),comfort:active(ts),timestamp:ts};
     return null;
   }
-  root.HeatingSchedule = {DAYS,LABELS,clone,canonical,minute,clock,zoned,dayMatches,inspect,validateIntervals,edited,week,merge,nextTransition};
+  root.HeatingSchedule = {DAYS,LABELS,clone,canonical,normalizeSlots,persistentRule,editPayload,minute,clock,zoned,dayMatches,inspect,validateIntervals,edited,week,merge,segments,nextTransition};
   if(typeof module!=='undefined') module.exports=root.HeatingSchedule;
 })(globalThis);

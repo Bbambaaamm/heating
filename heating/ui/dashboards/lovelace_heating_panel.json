@@ -6754,7 +6754,7 @@
                   "zone": "sklep_michal",
                   "name": "Michal",
                   "floor": "Sklep",
-                  "read_only": true
+                  "read_only": false
                 },
                 {
                   "type": "heading",
@@ -7020,7 +7020,7 @@
                   "zone": "prizemi_michal",
                   "name": "Michal",
                   "floor": "Přízemí",
-                  "read_only": true
+                  "read_only": false
                 },
                 {
                   "type": "heading",
@@ -7089,7 +7089,7 @@
                   "zone": "prizemi_chodba_zachod",
                   "name": "Chodba / WC",
                   "floor": "Přízemí",
-                  "read_only": true
+                  "read_only": false
                 },
                 {
                   "type": "heading",
@@ -7355,7 +7355,7 @@
                   "zone": "1p_kuchyn",
                   "name": "Kuchyň",
                   "floor": "1. patro",
-                  "read_only": true
+                  "read_only": false
                 },
                 {
                   "type": "heading",
@@ -7424,7 +7424,7 @@
                   "zone": "1p_jidelna",
                   "name": "Jídelna",
                   "floor": "1. patro",
-                  "read_only": true
+                  "read_only": false
                 },
                 {
                   "type": "heading",
@@ -7671,7 +7671,7 @@
                   "zone": "1p_chodba",
                   "name": "Chodba",
                   "floor": "1. patro",
-                  "read_only": true
+                  "read_only": false
                 },
                 {
                   "type": "heading",
@@ -7740,7 +7740,7 @@
                   "zone": "1p_koupelna",
                   "name": "Koupelna",
                   "floor": "1. patro",
-                  "read_only": true
+                  "read_only": false
                 },
                 {
                   "type": "heading",
@@ -7917,7 +7917,7 @@
                   "zone": "2p_mama",
                   "name": "Máma",
                   "floor": "2. patro",
-                  "read_only": true
+                  "read_only": false
                 },
                 {
                   "type": "heading",

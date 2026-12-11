@@ -1,0 +1,10 @@
+{
+  "resource_type": "module",
+  "delivery": "inline-data-uri",
+  "content_file": "heating-weekly-schedule.js",
+  "sha256": "4bffe772e283f4eabcfc2e61f2c801d40477c0fd7850b437eeb71b562e256061",
+  "card_type": "custom:heating-weekly-schedule",
+  "read_only": false,
+  "dashboard_source": "../dashboards/lovelace_heating_panel.json",
+  "scope": "eight existing room popups only; regulation and schedule definitions are unchanged"
+}
