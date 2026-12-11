@@ -5,6 +5,7 @@ from datetime import timedelta
 import unittest
 
 from homeassistant.util import dt as dt_util
+from homeassistant.core import Context
 import test_heating_runtime as runtime
 from test_v4_confirmed_zone_runtime import seed
 
@@ -25,6 +26,7 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
             FLOW: "HARD_LOCKOUT", LOCK: "on", MASTER: "off", TIMER: "active",
             "input_boolean.heating_service_mode": "off",
             "input_boolean.heating_restore_verified": "on",
+            "input_boolean.heating_flow_paths_verified_v4": "on",
             "input_boolean.heating_fault_recovery_pending": "off",
             "input_boolean.heating_flow_relief_mode": "off",
             "input_boolean.heating_flow_relief_resume_armed": "on",
@@ -39,6 +41,16 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         rows = runtime.read("automations.yaml")
         self.flow = deepcopy(next(a for a in rows if str(a['id']) == '1790189620167'))
         self.flow['alias'] = 'topeni_flow_relief_pred_restartem_horaku'
+        def shorten(value):
+            if isinstance(value, dict):
+                if 'timeout' in value:
+                    value['timeout'] = {'milliseconds': 250}
+                for child in value.values():
+                    shorten(child)
+            elif isinstance(value, list):
+                for child in value:
+                    shorten(child)
+        shorten(self.flow)
         self.start = deepcopy(next(a for a in rows if str(a['id']) == '1791376426962'))
         for action in self.start['action']:
             if 'delay' in action:
@@ -60,7 +72,7 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.h.hass.async_block_till_done()
         await asyncio.sleep(.03)
 
-    async def test_expiry_unconditionally_clears_latch_and_hard_state(self):
+    async def test_expiry_resumes_verification_before_normal(self):
         await self.load()
         await self.expire()
         self.assertEqual(self.state(LOCK), 'off')
@@ -76,7 +88,8 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.expire()
         await asyncio.sleep(.12)
         self.assertEqual(self.state(LOCK),'off')
-        self.assertEqual(self.state(FLOW),'NORMAL')
+        self.assertEqual(self.state(FLOW),'RESTORING')
+        self.assertEqual(self.state(MASTER),'off')
         self.assertEqual(self.h.writes('switch','turn_on'),[])
 
     async def test_hot_block_or_lost_ems_still_blocks_normal_start(self):
@@ -156,6 +169,8 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.h.set(FLOW,'NORMAL')
         self.h.set(LOCK,'off')
         self.h.set(TIMER,'idle')
+        self.h.set('input_datetime.heating_flow_relief_started_at', '2026-01-01 00:00:00',
+                   timestamp=dt_util.utcnow().timestamp())
         await self.load()
         self.h.set(LOCK,'on')
         await self.h.hass.async_block_till_done()
@@ -173,9 +188,77 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.load(start=True)
         await self.expire()
         self.assertEqual(self.state(LOCK),'off')
-        self.assertEqual(self.state(FLOW),'NORMAL')
+        self.assertEqual(self.state(FLOW),'RESTORING')
         self.assertEqual(self.state(MASTER),'off')
         self.assertEqual(self.h.writes('switch','turn_on'),[])
+
+    async def test_manual_off_cancels_saved_resume_before_expiry(self):
+        memory = deepcopy(next(a for a in runtime.read('automations.yaml')
+                              if str(a['id']) == '1790189549824'))
+        self.h.set(MASTER, 'on')
+        await self.h.load_automations([self.flow, self.manager, memory])
+        self.h.hass.states.async_set(MASTER, 'off',
+                                     context=Context(user_id='resident'))
+        await self.h.hass.async_block_till_done()
+        self.assertEqual(self.state('input_boolean.heating_flow_relief_resume_armed'), 'off')
+        await self.expire()
+        self.assertEqual(self.state(MASTER), 'off')
+        self.assertEqual(self.state(FLOW), 'NORMAL')
+        self.assertEqual(self.h.writes('switch', 'turn_on'), [])
+
+    async def test_new_incident_uses_fresh_timestamp_before_timer_start(self):
+        opening = next(step['then'] for step in self.flow['action'] if any(
+            action.get('action') == 'input_select.select_option'
+            and action.get('data', {}).get('option') == 'EMERGENCY_COOLING'
+            for action in step.get('then', [])))
+        timestamp_index = next(i for i, action in enumerate(opening) if
+            action.get('target', {}).get('entity_id') ==
+            'input_datetime.heating_flow_relief_started_at')
+        state_index = next(i for i, action in enumerate(opening) if
+            action.get('data', {}).get('option') == 'EMERGENCY_COOLING')
+        self.assertLess(timestamp_index, state_index)
+        self.h.set(FLOW, 'NORMAL')
+        self.h.set(LOCK, 'off')
+        self.h.set(TIMER, 'idle')
+        self.h.set('sensor.boiler_heatblock', '80')
+        self.h.set('input_boolean.heating_flow_paths_verified_v4', 'off')
+        await self.load()
+        self.h.hass.bus.async_fire('heating_flow_v4_force_emergency')
+        await self.h.hass.async_block_till_done()
+        self.assertEqual(self.state(FLOW), 'EMERGENCY_COOLING')
+        self.assertEqual(self.state('switch.kotel_rele_spinac'), 'off')
+        self.assertEqual(self.state('input_boolean.heating_flow_paths_verified_v4'), 'off')
+        self.assertEqual(len(self.h.writes('timer', 'start')), 1)
+        self.assertEqual(self.state(TIMER), 'active')
+
+    async def test_unverified_restore_retries_after_expiry_without_new_lock(self):
+        self.h.set('input_boolean.heating_restore_verified', 'off')
+        async def failed(call):
+            pass
+        self.h.hass.services.async_register(
+            'script', 'heating_restore_schedule_after_service', failed)
+        await self.load()
+        await self.expire()
+        self.assertEqual(self.state(FLOW), 'RESTORING')
+        self.assertEqual(self.state(LOCK), 'off')
+        self.assertEqual(self.state(MASTER), 'off')
+        self.assertEqual(self.h.writes('timer', 'start'), [])
+        self.h.set('input_boolean.heating_restore_verified', 'on')
+        self.h.hass.bus.async_fire('heating_flow_v4_reconcile')
+        await self.h.hass.async_block_till_done()
+        self.assertEqual(self.state(FLOW), 'NORMAL')
+        self.assertEqual(self.state(MASTER), 'on')
+        self.assertEqual(self.h.writes('switch', 'turn_on'), [])
+
+    async def test_missing_path_proof_never_returns_to_normal_on_expiry(self):
+        self.h.set('input_boolean.heating_flow_paths_verified_v4', 'off')
+        await self.load()
+        await self.expire()
+        self.assertEqual(self.state(FLOW), 'RESTORING')
+        self.assertEqual(self.state(LOCK), 'off')
+        self.assertEqual(self.state(MASTER), 'off')
+        self.assertEqual(self.h.writes('timer', 'start'), [])
+        self.assertEqual(self.h.writes('switch', 'turn_on'), [])
 
     def test_timer_is_ten_minutes_and_restores(self):
         timer=runtime.read('heating/control/lockout_limit_10m.yaml')['timer']['heating_lockout_limit_10m']
