@@ -110,6 +110,21 @@ def patch_flow(original):
     result[triggers].append({"trigger": "event", "event_type": EVENT, "id": "lockout_expired"})
     # Preserve the opening sequence's positions and all native hazard triggers.
     result[actions].insert(4, expiry_handler())
+    # The manager observes EMERGENCY_COOLING immediately; publish the fresh
+    # incident timestamp first so it never sees the previous incident's age.
+    opening = next(step["then"] for step in result[actions] if any(
+        action.get("action") == "input_select.select_option" and
+        action.get("data", {}).get("option") == "EMERGENCY_COOLING"
+        for action in step.get("then", [])
+    ))
+    stamp_index = next(i for i, action in enumerate(opening) if
+        action.get("target", {}).get("entity_id") ==
+        "input_datetime.heating_flow_relief_started_at")
+    stamp = opening.pop(stamp_index)
+    state_index = next(i for i, action in enumerate(opening) if
+        action.get("action") == "input_select.select_option" and
+        action.get("data", {}).get("option") == "EMERGENCY_COOLING")
+    opening.insert(state_index, stamp)
     restoring = next(step["then"] for step in result[actions] if any(
         c.get("entity_id") == FLOW and c.get("state") == "RESTORING"
         for c in step.get("if", [])
