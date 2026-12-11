@@ -1375,11 +1375,11 @@
             now_ts: "{{ as_timestamp(now()) | int }}"
             baselines: "{{ [states('sensor.sklep_michal_pocet_kroku_motoru')|int, states('sensor.prizemi_michal_pocet_kroku_motoru')|int, states('sensor.prizemi_chodba_zachod_pocet_kroku_motoru')|int, states('sensor.1p_jidelna_pocet_kroku_motoru')|int, states('sensor.1p_kuchyn_pocet_kroku_motoru')|int, states('sensor.1p_koupelna_pocet_kroku_motoru')|int, states('sensor.1p_chodba_pocet_kroku_motoru')|int, states('sensor.2p_mama_pocet_kroku_motoru')|int] }}"
         -
-          action: "input_select.select_option"
+          action: "input_datetime.set_datetime"
           target:
-            entity_id: "input_select.heating_flow_state_v4"
+            entity_id: "input_datetime.heating_flow_relief_started_at"
           data:
-            option: "EMERGENCY_COOLING"
+            timestamp: "{{ now_ts }}"
         -
           action: "input_boolean.turn_on"
           target:
@@ -1401,11 +1401,11 @@
           target:
             entity_id: "input_boolean.heating_flow_paths_verified_v4"
         -
-          action: "input_datetime.set_datetime"
+          action: "input_select.select_option"
           target:
-            entity_id: "input_datetime.heating_flow_relief_started_at"
+            entity_id: "input_select.heating_flow_state_v4"
           data:
-            timestamp: "{{ now_ts }}"
+            option: "EMERGENCY_COOLING"
         -
           if:
             -
