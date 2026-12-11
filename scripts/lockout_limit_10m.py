@@ -120,8 +120,8 @@ def patch_flow(original):
         step.get("action") == "input_boolean.turn_on")
     fallback.insert(lock_index, expired_unverified_guard())
     emergency = next(step["then"] for step in result[actions] if any(
-        c.get("entity_id") == FLOW and c.get("state") == "EMERGENCY_COOLING"
-        for c in step.get("if", [])
+        "elapsed" in action.get("variables", {})
+        for action in step.get("then", [])
     ))
     path_timeout = next(step for step in emergency if any(
         "elapsed >= 120" in c.get("value_template", "")
