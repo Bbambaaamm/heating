@@ -220,6 +220,8 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.h.set(FLOW, 'NORMAL')
         self.h.set(LOCK, 'off')
         self.h.set(TIMER, 'idle')
+        self.h.set('sensor.boiler_heatblock', '80')
+        self.h.set('input_boolean.heating_flow_paths_verified_v4', 'off')
         await self.load()
         self.h.hass.bus.async_fire('heating_flow_v4_force_emergency')
         await self.h.hass.async_block_till_done()
