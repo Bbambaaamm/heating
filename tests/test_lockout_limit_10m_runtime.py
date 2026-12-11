@@ -206,6 +206,27 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.state(FLOW), 'NORMAL')
         self.assertEqual(self.h.writes('switch', 'turn_on'), [])
 
+    async def test_new_incident_uses_fresh_timestamp_before_timer_start(self):
+        opening = next(step['then'] for step in self.flow['action'] if any(
+            action.get('action') == 'input_select.select_option'
+            and action.get('data', {}).get('option') == 'EMERGENCY_COOLING'
+            for action in step.get('then', [])))
+        timestamp_index = next(i for i, action in enumerate(opening) if
+            action.get('target', {}).get('entity_id') ==
+            'input_datetime.heating_flow_relief_started_at')
+        state_index = next(i for i, action in enumerate(opening) if
+            action.get('data', {}).get('option') == 'EMERGENCY_COOLING')
+        self.assertLess(timestamp_index, state_index)
+        self.h.set(FLOW, 'NORMAL')
+        self.h.set(LOCK, 'off')
+        self.h.set(TIMER, 'idle')
+        await self.load()
+        self.h.hass.bus.async_fire('heating_flow_v4_force_emergency')
+        await self.h.hass.async_block_till_done()
+        self.assertEqual(self.state(FLOW), 'EMERGENCY_COOLING')
+        self.assertEqual(len(self.h.writes('timer', 'start')), 1)
+        self.assertEqual(self.state(TIMER), 'active')
+
     async def test_unverified_restore_retries_after_expiry_without_new_lock(self):
         self.h.set('input_boolean.heating_restore_verified', 'off')
         async def failed(call):
