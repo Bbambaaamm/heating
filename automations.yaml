@@ -1613,6 +1613,9 @@
               condition: "state"
               entity_id: "input_boolean.heating_flow_relief_lockout"
               state: "off"
+            -
+              condition: "template"
+              value_template: "{{ elapsed < 600 }}"
           then:
             -
               action: "input_boolean.turn_on"
@@ -1645,6 +1648,9 @@
                   condition: "state"
                   entity_id: "input_boolean.heating_flow_relief_lockout"
                   state: "on"
+                -
+                  condition: "template"
+                  value_template: "{{ elapsed >= 600 and is_state('timer.heating_lockout_limit_10m', 'idle') }}"
           then:
             -
               action: "logbook.log"
