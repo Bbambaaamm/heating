@@ -120,6 +120,12 @@ def patch_flow(original):
     stamp_index = next(i for i, action in enumerate(opening) if
         action.get("target", {}).get("entity_id") ==
         "input_datetime.heating_flow_relief_started_at")
+    # Unknown motor telemetry cannot serve as proof of movement. A high
+    # sentinel keeps the other valid zones usable while this zone fails closed.
+    baseline = next(action["variables"] for action in opening if
+        "baselines" in action.get("variables", {}))
+    baseline["baselines"] = baseline["baselines"].replace(
+        "|int", "|int(2147483647)")
     stamp = opening.pop(stamp_index)
     state_index = next(i for i, action in enumerate(opening) if
         action.get("action") == "input_select.select_option" and
