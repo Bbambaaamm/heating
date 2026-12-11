@@ -844,15 +844,6 @@
     []
   action:
     -
-      if:
-        -
-          condition: "trigger"
-          id: "master"
-      then:
-        -
-          delay:
-            seconds: 2
-    -
       choose:
         -
           conditions:
@@ -875,6 +866,15 @@
                 message: "Ruční vypnutí hlavního topení zrušilo automatické obnovení po poruše."
             -
               stop: "Ruční vypnutí má prioritu."
+    -
+      if:
+        -
+          condition: "trigger"
+          id: "master"
+      then:
+        -
+          delay:
+            seconds: 2
     -
       condition: "state"
       entity_id: "input_boolean.heating_service_mode"
