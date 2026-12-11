@@ -5,6 +5,7 @@ from datetime import timedelta
 import unittest
 
 from homeassistant.util import dt as dt_util
+from homeassistant.core import Context
 import test_heating_runtime as runtime
 from test_v4_confirmed_zone_runtime import seed
 
@@ -190,6 +191,20 @@ class LockoutLimitRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.state(FLOW),'RESTORING')
         self.assertEqual(self.state(MASTER),'off')
         self.assertEqual(self.h.writes('switch','turn_on'),[])
+
+    async def test_manual_off_cancels_saved_resume_before_expiry(self):
+        memory = deepcopy(next(a for a in runtime.read('automations.yaml')
+                              if str(a['id']) == '1790189549824'))
+        self.h.set(MASTER, 'on')
+        await self.h.load_automations([self.flow, self.manager, memory])
+        self.h.hass.states.async_set(MASTER, 'off',
+                                     context=Context(user_id='resident'))
+        await self.h.hass.async_block_till_done()
+        self.assertEqual(self.state('input_boolean.heating_flow_relief_resume_armed'), 'off')
+        await self.expire()
+        self.assertEqual(self.state(MASTER), 'off')
+        self.assertEqual(self.state(FLOW), 'NORMAL')
+        self.assertEqual(self.h.writes('switch', 'turn_on'), [])
 
     async def test_unverified_restore_retries_after_expiry_without_new_lock(self):
         self.h.set('input_boolean.heating_restore_verified', 'off')
