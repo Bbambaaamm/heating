@@ -119,5 +119,24 @@ def patch_flow(original):
         step.get("target", {}).get("entity_id") == LOCK and
         step.get("action") == "input_boolean.turn_on")
     fallback.insert(lock_index, expired_unverified_guard())
+    emergency = next(step["then"] for step in result[actions] if any(
+        c.get("entity_id") == FLOW and c.get("state") == "EMERGENCY_COOLING"
+        for c in step.get("if", [])
+    ))
+    path_timeout = next(step for step in emergency if any(
+        "elapsed >= 120" in c.get("value_template", "")
+        for c in step.get("if", [])
+    ))
+    path_timeout["if"].append({
+        "condition": "template", "value_template": "{{ elapsed < 600 }}",
+    })
+    cooled = next(step for step in emergency if any(
+        c.get("entity_id") == "sensor.boiler_heatblock"
+        and c.get("condition") == "numeric_state" and c.get("below") == 60
+        for c in step.get("if", [])
+    ))
+    paths = next(c["conditions"] for c in cooled["if"] if c.get("condition") == "or")
+    paths.append({"condition": "template", "value_template":
+        "{{ elapsed >= 600 and is_state('timer.heating_lockout_limit_10m', 'idle') }}"})
     result["description"] += " Oprava 2026-10-24: softwarový zámek vždy vyprší do 10 minut; aktivní přehřátí/porucha zůstávají nezávislou překážkou normálního startu."
     return result
