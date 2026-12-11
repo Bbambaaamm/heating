@@ -19,11 +19,10 @@ cílového zónového helperu, nikoli podle tagu, názvu nebo seznamu viditelné
 Registrací zakázané entity toto API vynechává. Je nutné samostatně uzavřít inventuru
 nedostupných/obnovených entit; prázdný výsledek není doklad jejich neexistence.
 
-Při auditu 11. 12. 2026 bylo přečteno 50 entit se skrytými zahrnutými do hledání:
-22 mělo časové atributy a 28 bylo nedostupných obnovených záznamů. Dostupné nástroje
-neposkytly plné `scheduler` WebSocket konfigurace. `demo-data.js` obsahuje
-pouze smyšlená ukázková data. Místní neveřejný předávací balík obsahuje i prototyp
-z přečtených atributů a screenshoty. Ani ten nenahrazuje úplný live export.
+Stavové atributy nepředstavují úplnou konfiguraci Scheduleru a nemohou doložit
+všechny podmínky, akce ani registry-disabled entity. `demo-data.js` obsahuje pouze
+smyšlená ukázková data. Soukromý audit a jeho snímky zůstávají mimo tento veřejný
+repozitář. Pro nasazení je nutné uzavřít úplnou inventuru přes autorizované čtení.
 
 Denní souhrn, týden a odpočet používají stejný model; překryvy komfortu z více
 pravidel se slučují jako OR. Osy ponechávají jednotlivá pravidla oddělená, aby šlo
