@@ -57,7 +57,9 @@ def manager():
             {"conditions": [{"condition": "trigger", "id": ["startup", "reload"]}, blocked(),
                             {"condition": "not", "conditions": [state(TIMER, "active")]}],
              "sequence": deepcopy(release)},
-            {"conditions": [{"condition": "trigger", "id": "blocked"}, blocked(), state(TIMER, "idle")],
+            {"conditions": [{"condition": "trigger", "id": "blocked"}, blocked(), state(TIMER, "idle"),
+                            {"condition": "template", "value_template":
+                             "{{ (state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0)) > 0 and as_timestamp(now()) - (state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0)) < 600 }}"}],
              "sequence": [call("timer.start", TIMER, duration="00:10:00")]},
         ], "default": [{"if": [{"condition": "not", "conditions": [blocked()]}, state(TIMER, "active")],
                          "then": [call("timer.cancel", TIMER)]}]}],
@@ -65,11 +67,9 @@ def manager():
 
 
 def expiry_handler():
-    # Rechecking a cooled expired emergency uses the incident timestamp, not
-    # last_changed, which is reset by HA restarts. The event is the exact timer path.
     due = "{{ is_state('timer.heating_lockout_limit_10m', 'idle') and (state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0)) > 0 and as_timestamp(now()) - (state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0)) >= 600 }}"
     return {
-        "alias": "Zámek vždy končí nejpozději po 10 minutách",
+        "alias": "Zámek končí po 10 minutách, obnova pokračuje do ověření",
         "if": [{"condition": "or", "conditions": [
             {"condition": "trigger", "id": "lockout_expired"},
             {"condition": "and", "conditions": [
@@ -79,29 +79,27 @@ def expiry_handler():
         ]}],
         "then": [
             call("input_boolean.turn_off", LOCK),
-            {"if": [state(FLOW, "EMERGENCY_COOLING"), {"condition": "not", "conditions": [
-                {"condition": "and", "conditions": [
-                    {"condition": "numeric_state", "entity_id": "sensor.boiler_heatblock", "below": 60},
-                    state("binary_sensor.boiler_burngas", "off"),
-                    state("sensor.system_bus_status", "connected"),
-                ]}
-            ]}], "then": [{"stop": "Časový zámek zrušen. Aktivní chlazení pokračuje do vychladnutí; časovač se neobnovuje."}]},
-            call("input_boolean.turn_off", "input_boolean.heating_fault_recovery_pending"),
-            call("input_boolean.turn_off", "input_boolean.heating_flow_relief_mode"),
-            call("input_select.select_option", FLOW, option="NORMAL"),
-            {"if": [{"condition": "not", "conditions": [state("input_boolean.heating_restore_verified", "on")]},
-                    state("input_boolean.heating_service_mode", "off")],
-             "then": [{"action": "script.heating_restore_schedule_after_service", "continue_on_error": True}]},
-            {"if": [state("input_boolean.heating_flow_relief_resume_armed", "on"),
-                    state("input_boolean.heating_service_mode", "off"),
-                    state("input_boolean.heating_restore_verified", "on")],
-             "then": [call("input_boolean.turn_on", MASTER)]},
+            {"if": [state(FLOW, "HARD_LOCKOUT")], "then": [
+                call("input_boolean.turn_on", "input_boolean.heating_fault_recovery_pending"),
+                call("input_select.select_option", FLOW, option="RESTORING"),
+            ]},
             {"action": "logbook.log", "data": {"name": "Topení – konec časového zámku", "entity_id": LOCK,
-                "message": "Softwarový zámek automaticky zrušen po nejvýše 10 minutách. Kotel nebyl resetován ani nuceně zapnut; relé dále řídí běžná regulace s kontrolou teploty, poruchy, EMS a požadavků zón."}, "continue_on_error": True},
-            {"stop": "Časový zámek zrušen; pokračuje běžná regulace."},
+                "message": "Desetiminutový zámek vypršel. Nouzové chlazení nebo ověřování obnovy pokračuje; relé zůstává OFF až do bezpečného dokončení."}, "continue_on_error": True},
         ],
     }
 
+
+def expired_unverified_guard():
+    return {"if": [{"condition": "template", "value_template":
+            "{{ is_state('timer.heating_lockout_limit_10m', 'idle') and (state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0)) > 0 and as_timestamp(now()) - (state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0)) >= 600 }}"}],
+        "then": [
+            call("input_boolean.turn_on", "input_boolean.heating_fault_recovery_pending"),
+            {"action": "persistent_notification.create", "data": {
+                "notification_id": "heating_flow_v4_recovery_wait",
+                "title": "Topení – obnova čeká na potvrzení",
+                "message": "Časový zámek vypršel, ale hlavice nebo průtokové cesty nejsou potvrzené. Relé zůstává OFF; další minutový impuls obnovu znovu ověří."}},
+            {"stop": "Obnova není potvrzená; po vypršení časového zámku zůstává RESTORING."},
+        ]}
 
 def patch_flow(original):
     result = deepcopy(original)
@@ -112,5 +110,54 @@ def patch_flow(original):
     result[triggers].append({"trigger": "event", "event_type": EVENT, "id": "lockout_expired"})
     # Preserve the opening sequence's positions and all native hazard triggers.
     result[actions].insert(4, expiry_handler())
+    # The manager observes EMERGENCY_COOLING immediately; publish the fresh
+    # incident timestamp first so it never sees the previous incident's age.
+    opening = next(step["then"] for step in result[actions] if any(
+        action.get("action") == "input_select.select_option" and
+        action.get("data", {}).get("option") == "EMERGENCY_COOLING"
+        for action in step.get("then", [])
+    ))
+    stamp_index = next(i for i, action in enumerate(opening) if
+        action.get("target", {}).get("entity_id") ==
+        "input_datetime.heating_flow_relief_started_at")
+    # Unknown motor telemetry cannot serve as proof of movement. A high
+    # sentinel keeps the other valid zones usable while this zone fails closed.
+    baseline = next(action["variables"] for action in opening if
+        "baselines" in action.get("variables", {}))
+    baseline["baselines"] = baseline["baselines"].replace(
+        "|int", "|int(2147483647)")
+    stamp = opening.pop(stamp_index)
+    state_index = next(i for i, action in enumerate(opening) if
+        action.get("action") == "input_select.select_option" and
+        action.get("data", {}).get("option") == "EMERGENCY_COOLING")
+    opening.insert(state_index, stamp)
+    restoring = next(step["then"] for step in result[actions] if any(
+        c.get("entity_id") == FLOW and c.get("state") == "RESTORING"
+        for c in step.get("if", [])
+    ))
+    fallback = next(step["default"] for step in restoring if "choose" in step)
+    lock_index = next(i for i, step in enumerate(fallback) if
+        step.get("target", {}).get("entity_id") == LOCK and
+        step.get("action") == "input_boolean.turn_on")
+    fallback.insert(lock_index, expired_unverified_guard())
+    emergency = next(step["then"] for step in result[actions] if any(
+        "elapsed" in action.get("variables", {})
+        for action in step.get("then", [])
+    ))
+    path_timeout = next(step for step in emergency if any(
+        "elapsed >= 120" in c.get("value_template", "")
+        for c in step.get("if", [])
+    ))
+    path_timeout["if"].append({
+        "condition": "template", "value_template": "{{ elapsed < 600 }}",
+    })
+    cooled = next(step for step in emergency if any(
+        c.get("entity_id") == "sensor.boiler_heatblock"
+        and c.get("condition") == "numeric_state" and c.get("below") == 60
+        for c in step.get("if", [])
+    ))
+    paths = next(c["conditions"] for c in cooled["if"] if c.get("condition") == "or")
+    paths.append({"condition": "template", "value_template":
+        "{{ elapsed >= 600 and is_state('timer.heating_lockout_limit_10m', 'idle') }}"})
     result["description"] += " Oprava 2026-10-24: softwarový zámek vždy vyprší do 10 minut; aktivní přehřátí/porucha zůstávají nezávislou překážkou normálního startu."
     return result

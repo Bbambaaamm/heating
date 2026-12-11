@@ -126,13 +126,39 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                     # read again on October 28 while fixing its OFF peer.
                     reviewed = json.loads((ROOT / "docs/v4-relay-policy-config-2026-10-28.json").read_text())
                     expected = reviewed["objects"]["automation.kotel_v4_bezpecny_start_podle_politiky"]["config"]
+                if snapshot["id"] == "1790189549824":
+                    # The Git-only manual-OFF priority fix moves the existing
+                    # user-context branch before the two-second debounce.
+                    self.assertIn("choose", actual["action"][0])
+                    self.assertIn("if", actual["action"][1])
+                    actual["action"][0], actual["action"][1] = (
+                        actual["action"][1], actual["action"][0])
                 if snapshot["id"] == "1790189620167":
                     # Preserve the old snapshot boundary around the new timeout
                     # branch; its behavior has independent native HA regressions.
                     actual['trigger'] = [t for t in actual['trigger'] if t.get('id') != 'lockout_expired']
-                    actual['action'] = [a for a in actual['action'] if a.get('alias') != 'Zámek vždy končí nejpozději po 10 minutách']
+                    actual['action'] = [a for a in actual['action'] if a.get('alias') != 'Zámek končí po 10 minutách, obnova pokračuje do ověření']
                     # Only this reviewed source delta is permitted; historical
                     # snapshots and all other automation actions/states stay intact.
+                    opening = actual["action"][3]["then"]
+                    stamp_index = next(i for i, step in enumerate(opening) if
+                        step.get("target", {}).get("entity_id") ==
+                        "input_datetime.heating_flow_relief_started_at")
+                    state_index = next(i for i, step in enumerate(opening) if
+                        step.get("data", {}).get("option") == "EMERGENCY_COOLING")
+                    self.assertLess(stamp_index, state_index)
+                    baseline = next(step["variables"] for step in opening if
+                        "baselines" in step.get("variables", {}))
+                    self.assertEqual(
+                        baseline["baselines"].count("|int(2147483647)"), 8)
+                    baseline["baselines"] = baseline["baselines"].replace(
+                        "|int(2147483647)", "|int")
+                    stamp = opening.pop(stamp_index)
+                    path_clear = next(i for i, step in enumerate(opening) if
+                        step.get("action") == "input_boolean.turn_off" and
+                        step.get("target", {}).get("entity_id") ==
+                        "input_boolean.heating_flow_paths_verified_v4")
+                    opening.insert(path_clear + 1, stamp)
                     expected["conditions"] = [{
                         "condition": "template",
                         "value_template": FLOW_BUSY_EMERGENCY_GUARD,
@@ -169,6 +195,25 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                     # native HA regressions against both the historical source
                     # and production source. Keep exact snapshot comparison for
                     # all other actions, triggers, guards and ownership fields.
+                    # The expiry-specific emergency gates are verified by
+                    # native runtime tests; exclude them from the immutable
+                    # pre-expiry live snapshot comparison.
+                    emergency = actual["action"][5]["then"]
+                    timeout_gate = next(step for step in emergency if any(
+                        "elapsed >= 120" in c.get("value_template", "")
+                        for c in step.get("if", [])
+                    ))
+                    timeout_gate["if"] = [c for c in timeout_gate["if"]
+                        if c.get("value_template") != "{{ elapsed < 600 }}"]
+                    cooled = next(step for step in emergency if any(
+                        c.get("entity_id") == "sensor.boiler_heatblock"
+                        and c.get("below") == 60 for c in step.get("if", [])
+                    ))
+                    paths = next(c["conditions"] for c in cooled["if"]
+                        if c.get("condition") == "or")
+                    paths[:] = [c for c in paths if
+                        c.get("value_template") !=
+                        "{{ elapsed >= 600 and is_state('timer.heating_lockout_limit_10m', 'idle') }}"]
                     actual["action"][6] = deepcopy(expected["actions"][6])
                     actual["description"] = expected["description"]
                 if snapshot["id"] == "1791543743116":

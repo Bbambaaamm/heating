@@ -140,6 +140,8 @@ automation:
       - condition: state
         entity_id: timer.heating_lockout_limit_10m
         state: idle
+      - condition: template
+        value_template: "{{ (state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0)) > 0 and as_timestamp(now()) - (state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0)) < 600 }}"
       sequence:
       - action: timer.start
         target:
