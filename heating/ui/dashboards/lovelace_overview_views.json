@@ -1027,18 +1027,15 @@
               }
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#global_manual",
+              "name": "Více místností",
+              "icon": "mdi:tune-variant",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#global_manual",
-                  "name": "Více místností",
-                  "icon": "mdi:tune-variant",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name"
-                },
                 {
                   "type": "entities",
                   "show_header_toggle": false,
@@ -1309,23 +1306,20 @@
               "show_state": false
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#rozvrh_sklep_michal",
+              "name": "Rozvrh: Sklep – Michal",
+              "icon": "mdi:calendar-week",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "popup_mode": "fit-content",
+              "bg_color": "var(--card-background-color)",
+              "bg_opacity": "100",
+              "shadow_opacity": "30",
+              "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#rozvrh_sklep_michal",
-                  "name": "Rozvrh: Sklep – Michal",
-                  "icon": "mdi:calendar-week",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "popup_mode": "fit-content",
-                  "bg_color": "var(--card-background-color)",
-                  "bg_opacity": "100",
-                  "shadow_opacity": "30",
-                  "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n"
-                },
                 {
                   "type": "markdown",
                   "content": "{% set z=\"sklep_michal\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
@@ -1464,23 +1458,20 @@
               "show_state": false
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#rozvrh_prizemi_michal",
+              "name": "Rozvrh: Přízemí – Michal",
+              "icon": "mdi:calendar-week",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "popup_mode": "fit-content",
+              "bg_color": "var(--card-background-color)",
+              "bg_opacity": "100",
+              "shadow_opacity": "30",
+              "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#rozvrh_prizemi_michal",
-                  "name": "Rozvrh: Přízemí – Michal",
-                  "icon": "mdi:calendar-week",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "popup_mode": "fit-content",
-                  "bg_color": "var(--card-background-color)",
-                  "bg_opacity": "100",
-                  "shadow_opacity": "30",
-                  "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n"
-                },
                 {
                   "type": "markdown",
                   "content": "{% set z=\"prizemi_michal\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
@@ -1608,23 +1599,20 @@
               "show_state": false
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#rozvrh_prizemi_chodba_zachod",
+              "name": "Rozvrh: Přízemí – Chodba / WC",
+              "icon": "mdi:calendar-week",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "popup_mode": "fit-content",
+              "bg_color": "var(--card-background-color)",
+              "bg_opacity": "100",
+              "shadow_opacity": "30",
+              "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#rozvrh_prizemi_chodba_zachod",
-                  "name": "Rozvrh: Přízemí – Chodba / WC",
-                  "icon": "mdi:calendar-week",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "popup_mode": "fit-content",
-                  "bg_color": "var(--card-background-color)",
-                  "bg_opacity": "100",
-                  "shadow_opacity": "30",
-                  "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n"
-                },
                 {
                   "type": "markdown",
                   "content": "{% set z=\"prizemi_chodba_zachod\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
@@ -1763,23 +1751,20 @@
               "show_state": false
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#rozvrh_1p_kuchyn",
+              "name": "Rozvrh: 1. patro – Kuchyň",
+              "icon": "mdi:calendar-week",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "popup_mode": "fit-content",
+              "bg_color": "var(--card-background-color)",
+              "bg_opacity": "100",
+              "shadow_opacity": "30",
+              "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#rozvrh_1p_kuchyn",
-                  "name": "Rozvrh: 1. patro – Kuchyň",
-                  "icon": "mdi:calendar-week",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "popup_mode": "fit-content",
-                  "bg_color": "var(--card-background-color)",
-                  "bg_opacity": "100",
-                  "shadow_opacity": "30",
-                  "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n"
-                },
                 {
                   "type": "markdown",
                   "content": "{% set z=\"1p_kuchyn\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
@@ -1907,23 +1892,20 @@
               "show_state": false
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#rozvrh_1p_jidelna",
+              "name": "Rozvrh: 1. patro – Jídelna",
+              "icon": "mdi:calendar-week",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "popup_mode": "fit-content",
+              "bg_color": "var(--card-background-color)",
+              "bg_opacity": "100",
+              "shadow_opacity": "30",
+              "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#rozvrh_1p_jidelna",
-                  "name": "Rozvrh: 1. patro – Jídelna",
-                  "icon": "mdi:calendar-week",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "popup_mode": "fit-content",
-                  "bg_color": "var(--card-background-color)",
-                  "bg_opacity": "100",
-                  "shadow_opacity": "30",
-                  "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n"
-                },
                 {
                   "type": "markdown",
                   "content": "{% set z=\"1p_jidelna\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
@@ -2051,23 +2033,20 @@
               "show_state": false
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#rozvrh_1p_chodba",
+              "name": "Rozvrh: 1. patro – Chodba",
+              "icon": "mdi:calendar-week",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "popup_mode": "fit-content",
+              "bg_color": "var(--card-background-color)",
+              "bg_opacity": "100",
+              "shadow_opacity": "30",
+              "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#rozvrh_1p_chodba",
-                  "name": "Rozvrh: 1. patro – Chodba",
-                  "icon": "mdi:calendar-week",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "popup_mode": "fit-content",
-                  "bg_color": "var(--card-background-color)",
-                  "bg_opacity": "100",
-                  "shadow_opacity": "30",
-                  "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n"
-                },
                 {
                   "type": "markdown",
                   "content": "{% set z=\"1p_chodba\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
@@ -2195,23 +2174,20 @@
               "show_state": false
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#rozvrh_1p_koupelna",
+              "name": "Rozvrh: 1. patro – Koupelna",
+              "icon": "mdi:calendar-week",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "popup_mode": "fit-content",
+              "bg_color": "var(--card-background-color)",
+              "bg_opacity": "100",
+              "shadow_opacity": "30",
+              "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#rozvrh_1p_koupelna",
-                  "name": "Rozvrh: 1. patro – Koupelna",
-                  "icon": "mdi:calendar-week",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "popup_mode": "fit-content",
-                  "bg_color": "var(--card-background-color)",
-                  "bg_opacity": "100",
-                  "shadow_opacity": "30",
-                  "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n"
-                },
                 {
                   "type": "markdown",
                   "content": "{% set z=\"1p_koupelna\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
@@ -2350,23 +2326,20 @@
               "show_state": false
             },
             {
-              "type": "vertical-stack",
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#rozvrh_2p_mama",
+              "name": "Rozvrh: 2. patro – Máma",
+              "icon": "mdi:calendar-week",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "popup_mode": "fit-content",
+              "bg_color": "var(--card-background-color)",
+              "bg_opacity": "100",
+              "shadow_opacity": "30",
+              "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n",
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#rozvrh_2p_mama",
-                  "name": "Rozvrh: 2. patro – Máma",
-                  "icon": "mdi:calendar-week",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "popup_mode": "fit-content",
-                  "bg_color": "var(--card-background-color)",
-                  "bg_opacity": "100",
-                  "shadow_opacity": "30",
-                  "styles": "/* Rozvrhy — vzhled zón, pouze CSS */\n.bubble-button-card-container {\n  background: linear-gradient(130deg,rgba(15,118,110,.24),rgba(15,118,110,.06)) !important;\n  border: 1px solid rgba(94,234,212,.16) !important;\n  border-radius: 20px !important;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;\n}\n.bubble-icon-container { background: rgba(15,118,110,.18) !important; }\n.bubble-icon { color: #77d6c7 !important; }\n.bubble-name { font-size: 17px !important; font-weight: 650 !important; }\n"
-                },
                 {
                   "type": "markdown",
                   "content": "{% set z=\"2p_mama\" %}\n{% set wd=['mon','tue','wed','thu','fri','sat','sun'] %}{% set dow=now().weekday() %}\n{% set ns=namespace(lines=[],rules=0) %}\n{% for s in states.switch if s.entity_id.startswith('switch.schedule_') and s.state=='on' %}\n{% if ('input_boolean.'~z~'_schedule_active') in s.attributes.get('entities',[]) %}\n{% set ns.rules=ns.rules+1 %}{% set days=s.attributes.get('weekdays',[]) %}\n{% if 'daily' in days or wd[dow] in days or ('weekend' in days and dow>=5) or ('workday' in days and dow<5) %}\n{% set actions=s.attributes.get('actions',[]) %}\n{% for slot in s.attributes.get('timeslots',[]) %}{% set i=loop.index0 %}\n{% if i<actions|length and actions[i].get('service')=='input_boolean.turn_on' %}\n{% set parts=slot.split(' - ') %}{% set ns.lines=ns.lines+[(parts[0][:5]~' – '~parts[1][:5]) if parts|length==2 else slot] %}\n{% endif %}{% endfor %}{% endif %}{% endif %}{% endfor %}\n### Dnes · časová okna komfortu\n{% if is_state('input_boolean.schedule_enable_'~z,'off') %}**Rozvrh zóny je pozastavený.** Níže jsou uložená zapnutá pravidla.\n{% elif not is_state('input_boolean.schedule_enable_'~z,'on') %}**Povolení rozvrhu není ověřené.**\n{% else %}Rozvrh zóny je **povolený**.\n{% endif %}\n{% if ns.lines %}{% for line in ns.lines|sort %}\n- **{{ line }}** · Komfort\n{% endfor %}\nMimo uvedené intervaly je v těchto pravidlech nastaven útlum.\n{% elif ns.rules %}**Dnes není naplánovaný komfort.**\n{% else %}**Není dostupné žádné zapnuté pravidlo této zóny.** Zkontroluj seznam níže.\n{% endif %}\n<small>Ruční zásah, přitopení a centrální režim mohou mít přednost.</small>",
@@ -3950,23 +3923,23 @@
               }
             },
             {
-              "type": "vertical-stack",
+              "grid_options": {
+                "rows": "auto"
+              },
+              "type": "custom:bubble-card",
+              "card_type": "pop-up",
+              "hash": "#global_lqi",
+              "name": "Síla signálu",
+              "icon": "mdi:tune-variant",
+              "close_by_clicking_outside": true,
+              "width_desktop": "520px",
+              "button_type": "name",
+              "sub_button": {
+                "main": [],
+                "bottom": []
+              },
+              "show_header": true,
               "cards": [
-                {
-                  "type": "custom:bubble-card",
-                  "card_type": "pop-up",
-                  "hash": "#global_lqi",
-                  "name": "Síla signálu",
-                  "icon": "mdi:tune-variant",
-                  "close_by_clicking_outside": true,
-                  "width_desktop": "520px",
-                  "button_type": "name",
-                  "sub_button": {
-                    "main": [],
-                    "bottom": []
-                  },
-                  "show_header": true
-                },
                 {
                   "square": false,
                   "type": "grid",
@@ -4053,10 +4026,7 @@
                   ],
                   "columns": 1
                 }
-              ],
-              "grid_options": {
-                "rows": "auto"
-              }
+              ]
             }
           ]
         },
