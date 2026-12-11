@@ -1,0 +1,25 @@
+{
+  "resource_type": "module",
+  "delivery": "inline-data-uri",
+  "content_file": "heating-weekly-schedule.js",
+  "sha256": "14bbe13bb32784d0b23be772a33cb74ce796867dbf0e161c078d1a850636608b",
+  "card_type": "custom:heating-weekly-schedule",
+  "read_only": false,
+  "dashboard_source": "../dashboards/lovelace_heating_panel.json",
+  "scope": "weekly schedule presentation in existing room popups and editor subviews; regulation and schedule definitions unchanged",
+  "dashboard_sources": [
+    "../dashboards/lovelace_heating_panel.json",
+    "../dashboards/lovelace_overview_views.json"
+  ],
+  "overview_view_paths": [
+    "heating-overview-preview",
+    "rozvrh-editor-1p-chodba",
+    "rozvrh-editor-1p-jidelna",
+    "rozvrh-editor-1p-koupelna",
+    "rozvrh-editor-1p-kuchyn",
+    "rozvrh-editor-2p-mama",
+    "rozvrh-editor-prizemi-chodba-zachod",
+    "rozvrh-editor-prizemi-michal",
+    "rozvrh-editor-sklep-michal"
+  ]
+}

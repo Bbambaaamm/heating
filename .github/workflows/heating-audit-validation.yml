@@ -8,6 +8,20 @@ permissions:
   contents: read
 
 jobs:
+  weekly-schedule-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test schedule display and editor boundaries
+        run: node --test heating/ui/weekly-schedule/core.test.cjs heating/ui/weekly-schedule/card.test.cjs
+      - name: Verify reproducible frontend bundle
+        run: |
+          node heating/ui/weekly-schedule/build.cjs
+          git diff --exit-code -- heating/ui/weekly-schedule/heating-weekly-schedule.js
+
   protective-checks:
     runs-on: ubuntu-latest
     steps:
