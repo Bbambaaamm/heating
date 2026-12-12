@@ -44,9 +44,12 @@ template:
             'heating_boost_start',
             'heating_boost_apply_comfort_on',
             'heating_boost_reapply_schedule_off',
-            'heating_boiler_low_flow_package_guard',
+            '1790189620167',
+            '1791543743116',
+            '1790189549824',
+            'heating_v4_relay_lockout_guard',
             'heating_service_mode_package_hard_guard',
-            'kotel_turn_on_by_policy',
+            '1791376426962',
             'kotel_turn_off_by_policy',
             'heating_startup_schedule_sync'
           ] %}
@@ -62,9 +65,12 @@ template:
               'heating_boost_start',
               'heating_boost_apply_comfort_on',
               'heating_boost_reapply_schedule_off',
-              'heating_boiler_low_flow_package_guard',
+              '1790189620167',
+              '1791543743116',
+              '1790189549824',
+              'heating_v4_relay_lockout_guard',
               'heating_service_mode_package_hard_guard',
-              'kotel_turn_on_by_policy',
+              '1791376426962',
               'kotel_turn_off_by_policy',
               'heating_startup_schedule_sync'
             ] %}
