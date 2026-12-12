@@ -11,6 +11,7 @@ from typing import Any
 from uuid import uuid4
 
 from .engine import number
+from .mechanisms import classify
 
 
 def _requesting(snapshot: dict[str, Any], threshold: float = 10.0) -> int | None:
@@ -78,6 +79,8 @@ class DiagnosticAgent:
         if dhw_seen:
             facts.append("V předporuchovém okně byl zaznamenán TUV kontext.")
 
+        mechanism = classify(incident)
+        facts.append('Mechanism evidence (not causal attribution): ' + ', '.join(mechanism['labels']) + '.')
         hypotheses = []
 
         low_flow_for = []
