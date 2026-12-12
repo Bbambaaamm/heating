@@ -264,7 +264,7 @@ class ObserverEngineTests(unittest.TestCase):
         self.assertEqual(
             sorted(p.stem for p in root.glob("*.py")),
             ["__init__", "agents", "const", "cycle", "database", "engine", "gates",
-             "ignition", "intelligence", "optimization", "permissions", "replay", "safety", "sensor",
+             "ignition", "intelligence", "mechanisms", "optimization", "permissions", "replay", "safety", "sensor",
              "storage", "watchdog"],
         )
 
