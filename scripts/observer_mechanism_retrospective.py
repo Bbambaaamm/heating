@@ -21,7 +21,12 @@ def report(path,start,end):
             result=module.classify({"t":t,"prelude":json.loads(timeline)})
             counts.update(result["labels"])
             records.append({"id":ident,"t":t,"code":json.loads(obs).get("service_code"),**result})
-    return {"start":start,"end":end,"coverage":coverage,"incident_count":len(records),"labels_overlap":True,"counts":dict(counts),"records":records,"unit":"stored incident clusters, not all fault transitions"}
+        def samples():
+            sql="SELECT captured_at,relay,gas,dhw,dhw_recharging,dhw_valve,service_code,quality_flags FROM state_samples WHERE captured_at>=? AND captured_at<? ORDER BY captured_at,event_id"
+            for t,relay,gas,dhw,recharge,valve,code,quality in db.execute(sql,(start,end)):
+                yield {"t":t,"relay":None if relay is None else bool(relay),"gas":None if gas is None else bool(gas),"dhw":None if dhw is None else bool(dhw),"dhw_recharging":None if recharge is None else bool(recharge),"dhw_valve":None if valve is None else bool(valve),"code":code,"quality":json.loads(quality)}
+        cycles=list(module.ww_cycles(samples()))
+    return {"ww_cycles":cycles,"ww_cycle_counts":dict(Counter(c["outcome"] for c in cycles)),"start":start,"end":end,"coverage":coverage,"incident_count":len(records),"labels_overlap":True,"counts":dict(counts),"records":records,"unit":"stored incident clusters, not all fault transitions"}
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
