@@ -2064,7 +2064,7 @@
 -
   id: "1790498888958"
   alias: "Topení Watchdog – ruční zásah mimo rozvrh → MANUAL"
-  description: "Regresní watchdog pro všech 8 chytrých zón. Fyzická/UI změna cílové teploty nad ECO mimo aktivní rozvrhové okno musí aktivovat zónový MANUAL override. Watchdog pouze diagnostikuje: po krátké toleranci vytvoří persistentní upozornění a log, pokud MANUAL nevznikl. Při aktivaci MANUAL nebo vstupu zóny do rozvrhu upozornění uklidí."
+  description: "Regresní watchdog pro všech 8 chytrých zón. Fyzická/UI změna cílové teploty nad ECO mimo aktivní rozvrhové okno musí aktivovat zónový MANUAL override. Watchdog pouze diagnostikuje v ověřeném NORMAL mimo servis/recovery; nejednoznačné fyzické reporty v prvních 120 s po přechodu V4 nepotvrzuje jako ruční zásah. Před upozorněním znovu ověřuje aktuální cíl. Watchdog pouze diagnostikuje: po krátké toleranci vytvoří persistentní upozornění a log, pokud MANUAL nevznikl. Při aktivaci MANUAL nebo vstupu zóny do rozvrhu upozornění uklidí."
   mode: "parallel"
   max: 16
   initial_state: true
@@ -2160,6 +2160,22 @@
                 outside_window: "{{ schedule_entity not in (state_attr('sensor.heating_schedule_windows', 'active_helpers') or []) }}"
             -
               condition: "state"
+              entity_id: "input_select.heating_flow_state_v4"
+              state: "NORMAL"
+            -
+              condition: "state"
+              entity_id: "input_boolean.heating_service_mode"
+              state: "off"
+            -
+              condition: "state"
+              entity_id: "input_boolean.heating_fault_recovery_pending"
+              state: "off"
+            -
+              condition: "state"
+              entity_id: "input_boolean.heating_restore_verified"
+              state: "on"
+            -
+              condition: "state"
               entity_id: "input_boolean.topny_system_enable"
               state: "on"
             -
@@ -2185,6 +2201,22 @@
               delay: "00:00:05"
             -
               condition: "state"
+              entity_id: "input_select.heating_flow_state_v4"
+              state: "NORMAL"
+            -
+              condition: "state"
+              entity_id: "input_boolean.heating_service_mode"
+              state: "off"
+            -
+              condition: "state"
+              entity_id: "input_boolean.heating_fault_recovery_pending"
+              state: "off"
+            -
+              condition: "state"
+              entity_id: "input_boolean.heating_restore_verified"
+              state: "on"
+            -
+              condition: "state"
               entity_id: "input_boolean.topny_system_enable"
               state: "on"
             -
@@ -2203,6 +2235,12 @@
             -
               condition: "template"
               value_template: "{{ is_state(manual_entity, 'off') }}"
+            -
+              condition: "template"
+              value_template: "{{ is_state(schedule_enable_entity, 'on') and state_attr(climate_entity, 'temperature') is number and new_set is number and ((state_attr(climate_entity, 'temperature') | float) - (new_set | float)) | abs < 0.1 }}"
+            -
+              condition: "template"
+              value_template: "{{ trigger.to_state.context.user_id is not none or (as_timestamp(trigger.to_state.last_updated, 0) - as_timestamp(states.input_select.heating_flow_state_v4.last_changed, 0)) >= 120 }}"
             -
               action: "persistent_notification.create"
               data:
