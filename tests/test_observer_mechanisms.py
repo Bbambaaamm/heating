@@ -27,3 +27,17 @@ class MechanismTests(unittest.TestCase):
         self.assertFalse(r["evidence"][-1]["physical_flow_confirmed"])
     def test_future_and_bad_quality_excluded(self):
         self.assertEqual(m.classify({"t":100,"prelude":[{"t":101,"dhw":True},{"t":95,"dhw":True,"quality":["gap"]}]})["labels"],["UNKNOWN"])
+
+    def test_complete_healthy_ww_cycle(self):
+        rows=[{"t":t,"dhw":v,"dhw_valve":v,"dhw_recharging":False,"gas":False,"code":203} for t,v in [(0,False),(10,True),(20,False)]]
+        cycle=list(m.ww_cycles(rows))[0]
+        self.assertTrue(cycle["complete"])
+        self.assertEqual(cycle["outcome"],"NO_FAULT_OBSERVED")
+    def test_gap_censors_cycle(self):
+        rows=[{"t":t,"dhw":v,"dhw_valve":v,"dhw_recharging":False,"gas":False,"code":203} for t,v in [(0,False),(10,True),(100,False)]]
+        self.assertEqual(list(m.ww_cycles(rows))[0]["outcome"],"UNKNOWN")
+    def test_fault_and_unrequested_gas(self):
+        rows=[{"t":t,"dhw":v,"dhw_valve":v,"dhw_recharging":False,"gas":v,"relay":False,"code":2964 if v else 203} for t,v in [(0,False),(10,True),(20,False)]]
+        cycle=list(m.ww_cycles(rows))[0]
+        self.assertEqual(cycle["outcome"],"FAULT_OBSERVED")
+        self.assertTrue(cycle["relay_off_gas_seen"])
