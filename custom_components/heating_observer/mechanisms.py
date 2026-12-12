@@ -68,3 +68,48 @@ def classify(incident):
     samples=[s for s in samples if t is not None and t-600 <= s["t"] <= t]
     evidence=[a.analyze(samples,t) for a in (WWCycleAgent(),IgnitionAgent(),ThermalCoastAgent(),HydraulicAgent())] if t is not None else []
     return {"labels":[e["label"] for e in evidence if e["observed"]] or ["UNKNOWN"],"evidence":evidence,"root_cause":"UNKNOWN","actuator_control":False}
+
+def ww_cycles(samples, max_gap=45):
+    """Stream ordered snapshots; only bracketed, gap-free cycles count as complete."""
+    previous=None
+    active=None
+    for s in samples:
+        t=num(s.get("t"))
+        if t is None:
+            continue
+        state=ww(s)
+        good=not s.get("gap") and not s.get("quality") and state is not None
+        contiguous=previous is not None and 0 < t-previous["t"] <= max_gap
+        if not good or not contiguous:
+            if active is not None:
+                yield {**active,"complete":False,"end":None,"outcome":"UNKNOWN"}
+                active=None
+            previous=None
+        if not good:
+            continue
+        if state is True:
+            if active is None:
+                active={"start":t,"start_observed":previous is not None and ww(previous) is False,
+                        "last":t,"fault_codes":[],"gas_on_seen":False,"relay_off_gas_seen":False,
+                        "gas_unknown":False,"code_unknown":False}
+            active["last"]=t
+            code=num(s.get("code"))
+            if code is None:
+                active["code_unknown"]=True
+            elif code in (2964,2965,2966,2967) and int(code) not in active["fault_codes"]:
+                active["fault_codes"].append(int(code))
+            gas=s.get("gas")
+            active["gas_unknown"] |= gas is not True and gas is not False
+            active["gas_on_seen"] |= gas is True
+            active["relay_off_gas_seen"] |= gas is True and s.get("relay") is False
+        elif active is not None:
+            complete=active["start_observed"] and not active["gas_unknown"] and not active["code_unknown"] and num(s.get("code")) is not None
+            code=num(s.get("code"))
+            if code in (2964,2965,2966,2967) and int(code) not in active["fault_codes"]:
+                active["fault_codes"].append(int(code))
+            yield {**active,"complete":complete,"end":t,
+                   "outcome":"FAULT_OBSERVED" if active["fault_codes"] else "NO_FAULT_OBSERVED" if complete else "UNKNOWN"}
+            active=None
+        previous=s
+    if active is not None:
+        yield {**active,"complete":False,"end":None,"outcome":"UNKNOWN"}
