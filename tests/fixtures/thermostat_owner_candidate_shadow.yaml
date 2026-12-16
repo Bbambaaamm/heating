@@ -1,0 +1,337 @@
+# Offline fixture ONLY. Not included by production configuration.
+# Shadow actions log intent rather than actuating devices.
+- id: thermostat_owner_candidate_shadow
+  alias: Thermostat owner candidate shadow
+  initial_state: false
+  mode: restart
+  trigger:
+  - trigger: state
+    entity_id:
+    - input_boolean.topny_system_enable
+    - input_select.topny_rezim
+    - binary_sensor.kotel_mode_off_block
+    - input_select.heating_flow_state_v4
+    - binary_sensor.boiler_ww3wayvalve
+    - binary_sensor.boiler_wwcharging
+    - binary_sensor.boiler_tapwateractive
+    id: policy
+  - trigger: state
+    entity_id: binary_sensor.kotel_should_be_on
+    to: 'on'
+    id: demand_on
+  - trigger: state
+    entity_id: binary_sensor.kotel_should_be_on
+    to: 'off'
+    id: demand_off
+  - trigger: state
+    entity_id: binary_sensor.kotel_should_be_on
+    to: unavailable
+    id: demand_unavailable
+  - trigger: state
+    entity_id: binary_sensor.kotel_should_be_on
+    to: unknown
+    id: demand_unknown
+  - trigger: state
+    entity_id: sensor.kotel_effective_on_delay_sec
+    id: delay_change
+  - trigger: state
+    entity_id: switch.kotel_rele_spinac
+    id: relay
+  - trigger: homeassistant
+    event: start
+    id: start
+  - trigger: event
+    event_type: automation_reloaded
+    id: reload
+  - trigger: state
+    entity_id:
+    - binary_sensor.heating_boiler_fault_clear
+    - sensor.system_bus_status
+    to: null
+    id: ems_safety
+  - trigger: numeric_state
+    entity_id: sensor.boiler_heatblock
+    below: 72
+    id: heat_ready
+  - trigger: numeric_state
+    entity_id: sensor.boiler_heatblock
+    above: 72
+    id: heat_unsafe
+  - trigger: state
+    entity_id: sensor.boiler_heatblock
+    to: unknown
+    id: heat_unknown
+  - trigger: state
+    entity_id: sensor.boiler_heatblock
+    to: unavailable
+    id: heat_unavailable
+  - trigger: state
+    entity_id: sensor.boiler_heatblock
+    from: unknown
+    id: heat_known
+  - trigger: state
+    entity_id: sensor.boiler_heatblock
+    from: unavailable
+    id: heat_available
+  - trigger: template
+    value_template: |-
+      {% set members = state_attr('group.topne_zony', 'entity_id') %}
+      {% set supported = ['climate.sklep_michal', 'climate.prizemi_michal', 'climate.prizemi_chodba_zachod', 'climate.1p_jidelna', 'climate.1p_kuchyn', 'climate.1p_koupelna', 'climate.1p_chodba', 'climate.2p_mama'] %}
+      {% set min_d = states('input_number.kotel_min_zone_demand_pct') %}
+      {% set min_z = states('sensor.kotel_effective_min_active_zones') %}
+      {% set min_a = states('sensor.kotel_effective_min_avg_demand_pct') %}
+      {% set ns = namespace(valid=has_value('group.topne_zony') and members is iterable and members is not string and members | count > 0 and is_number(min_d) and 0 <= min_d | float(-1) <= 100 and is_number(min_z) and min_z | float(-1) >= 0 and min_z | float(-1) == min_z | int(-2) and is_number(min_a) and min_a | float(-1) >= 0, demands=[]) %}
+      {% if members is iterable and members is not string %}
+      {% for member in members %}
+        {% if member not in supported %}
+          {% set ns.valid = false %}
+        {% endif %}
+      {% endfor %}
+      {% endif %}
+      {% for c in expand('group.topne_zony') %}
+        {% set id = c.entity_id.split('.')[1] %}
+        {% set demand = states('sensor.zona_' ~ id ~ '_demand') %}
+        {% if c.entity_id in supported and c.state == 'heat'
+              and is_state('binary_sensor.zona_' ~ id ~ '_aktivni', 'on')
+              and is_state('binary_sensor.' ~ id ~ '_potrebne_teplo', 'on')
+              and is_number(demand) and 1 < demand | float(0) <= 100
+              and demand | float(0) >= min_d | float(101) %}
+          {% set ns.demands = ns.demands + [demand | float(0)] %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.valid and ns.demands | count >= [min_z | int(99), 1] | max
+         and ns.demands | count > 0
+         and ns.demands | average(0) >= [min_a | float(999), 15] | max }}
+    id: confirmed_policy_ready
+  - trigger: template
+    value_template: |-
+      {% set members = state_attr('group.topne_zony', 'entity_id') %}
+      {% set supported = ['climate.sklep_michal', 'climate.prizemi_michal', 'climate.prizemi_chodba_zachod', 'climate.1p_jidelna', 'climate.1p_kuchyn', 'climate.1p_koupelna', 'climate.1p_chodba', 'climate.2p_mama'] %}
+      {% set min_d = states('input_number.kotel_min_zone_demand_pct') %}
+      {% set min_z = states('sensor.kotel_effective_min_active_zones') %}
+      {% set min_a = states('sensor.kotel_effective_min_avg_demand_pct') %}
+      {% set ns = namespace(valid=has_value('group.topne_zony') and members is iterable and members is not string and members | count > 0 and is_number(min_d) and 0 <= min_d | float(-1) <= 100 and is_number(min_z) and min_z | float(-1) >= 0 and min_z | float(-1) == min_z | int(-2) and is_number(min_a) and min_a | float(-1) >= 0, demands=[]) %}
+      {% if members is iterable and members is not string %}
+      {% for member in members %}
+        {% if member not in supported %}
+          {% set ns.valid = false %}
+        {% endif %}
+      {% endfor %}
+      {% endif %}
+      {% for c in expand('group.topne_zony') %}
+        {% set id = c.entity_id.split('.')[1] %}
+        {% set demand = states('sensor.zona_' ~ id ~ '_demand') %}
+        {% if c.entity_id in supported and c.state == 'heat'
+              and is_state('binary_sensor.zona_' ~ id ~ '_aktivni', 'on')
+              and is_state('binary_sensor.' ~ id ~ '_potrebne_teplo', 'on')
+              and is_number(demand) and 1 < demand | float(0) <= 100
+              and demand | float(0) >= min_d | float(101) %}
+          {% set ns.demands = ns.demands + [demand | float(0)] %}
+        {% endif %}
+      {% endfor %}
+      {{ not (ns.valid and ns.demands | count >= [min_z | int(99), 1] | max
+         and ns.demands | count > 0
+         and ns.demands | average(0) >= [min_a | float(999), 15] | max) }}
+    id: confirmed_policy_blocked
+  - trigger: state
+    entity_id: sensor.kotel_effective_off_delay_sec
+    to: null
+    id: off_delay_change
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: 'off'
+      sequence:
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: "off"
+      - condition: state
+        entity_id: switch.kotel_rele_spinac
+        state: "on"
+      - delay:
+          # Po zániku požadavku nenechávej hořák běžet proti zavírajícím TRV.
+          seconds: "{{ [[states('sensor.kotel_effective_off_delay_sec') | int(10), 0] | max, 30] | min }}"
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: "off"
+      - condition: state
+        entity_id: switch.kotel_rele_spinac
+        state: "on"
+      - action: logbook.log
+            data:
+              name: Thermostat shadow
+              message: OFF intent
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: 'on'
+      sequence:
+      - variables:
+          confirmed_zone_policy_ok: |-
+            {% set members = state_attr('group.topne_zony', 'entity_id') %}
+            {% set supported = ['climate.sklep_michal', 'climate.prizemi_michal', 'climate.prizemi_chodba_zachod', 'climate.1p_jidelna', 'climate.1p_kuchyn', 'climate.1p_koupelna', 'climate.1p_chodba', 'climate.2p_mama'] %}
+            {% set min_d = states('input_number.kotel_min_zone_demand_pct') %}
+            {% set min_z = states('sensor.kotel_effective_min_active_zones') %}
+            {% set min_a = states('sensor.kotel_effective_min_avg_demand_pct') %}
+            {% set ns = namespace(valid=has_value('group.topne_zony') and members is iterable and members is not string and members | count > 0 and is_number(min_d) and 0 <= min_d | float(-1) <= 100 and is_number(min_z) and min_z | float(-1) >= 0 and min_z | float(-1) == min_z | int(-2) and is_number(min_a) and min_a | float(-1) >= 0, demands=[]) %}
+            {% if members is iterable and members is not string %}
+            {% for member in members %}
+              {% if member not in supported %}
+                {% set ns.valid = false %}
+              {% endif %}
+            {% endfor %}
+            {% endif %}
+            {% for c in expand('group.topne_zony') %}
+              {% set id = c.entity_id.split('.')[1] %}
+              {% set demand = states('sensor.zona_' ~ id ~ '_demand') %}
+              {% if c.entity_id in supported and c.state == 'heat'
+                    and is_state('binary_sensor.zona_' ~ id ~ '_aktivni', 'on')
+                    and is_state('binary_sensor.' ~ id ~ '_potrebne_teplo', 'on')
+                    and is_number(demand) and 1 < demand | float(0) <= 100
+                    and demand | float(0) >= min_d | float(101) %}
+                {% set ns.demands = ns.demands + [demand | float(0)] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.valid and ns.demands | count >= [min_z | int(99), 1] | max
+               and ns.demands | count > 0
+               and ns.demands | average(0) >= [min_a | float(999), 15] | max }}
+      - condition: template
+        value_template: '{{ confirmed_zone_policy_ok }}'
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: 'on'
+      - condition: state
+        entity_id: switch.kotel_rele_spinac
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.topny_system_enable
+        state: 'on'
+      - condition: state
+        entity_id: input_select.topny_rezim
+        state:
+        - Auto
+        - Eco
+        - Boost
+      - condition: state
+        entity_id: binary_sensor.kotel_mode_off_block
+        state: 'off'
+      - condition: state
+        entity_id: input_select.heating_flow_state_v4
+        state: NORMAL
+      - condition: state
+        entity_id: input_boolean.heating_service_mode
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.heating_flow_relief_lockout
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.heating_fault_recovery_pending
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.boiler_ww3wayvalve
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.boiler_wwcharging
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.boiler_tapwateractive
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.heating_boiler_fault_clear
+        state: 'on'
+      - condition: state
+        entity_id: sensor.system_bus_status
+        state: connected
+      - condition: numeric_state
+        entity_id: sensor.boiler_heatblock
+        below: 72
+      - delay:
+          seconds: '{{ [states(''sensor.kotel_effective_on_delay_sec'') | int(120), 120, (240 - (as_timestamp(now())
+            - as_timestamp(states.input_select.heating_flow_state_v4.last_changed, as_timestamp(now())))) | int(0)]
+            | max }}'
+      - variables:
+          confirmed_zone_policy_ok: |-
+            {% set members = state_attr('group.topne_zony', 'entity_id') %}
+            {% set supported = ['climate.sklep_michal', 'climate.prizemi_michal', 'climate.prizemi_chodba_zachod', 'climate.1p_jidelna', 'climate.1p_kuchyn', 'climate.1p_koupelna', 'climate.1p_chodba', 'climate.2p_mama'] %}
+            {% set min_d = states('input_number.kotel_min_zone_demand_pct') %}
+            {% set min_z = states('sensor.kotel_effective_min_active_zones') %}
+            {% set min_a = states('sensor.kotel_effective_min_avg_demand_pct') %}
+            {% set ns = namespace(valid=has_value('group.topne_zony') and members is iterable and members is not string and members | count > 0 and is_number(min_d) and 0 <= min_d | float(-1) <= 100 and is_number(min_z) and min_z | float(-1) >= 0 and min_z | float(-1) == min_z | int(-2) and is_number(min_a) and min_a | float(-1) >= 0, demands=[]) %}
+            {% if members is iterable and members is not string %}
+            {% for member in members %}
+              {% if member not in supported %}
+                {% set ns.valid = false %}
+              {% endif %}
+            {% endfor %}
+            {% endif %}
+            {% for c in expand('group.topne_zony') %}
+              {% set id = c.entity_id.split('.')[1] %}
+              {% set demand = states('sensor.zona_' ~ id ~ '_demand') %}
+              {% if c.entity_id in supported and c.state == 'heat'
+                    and is_state('binary_sensor.zona_' ~ id ~ '_aktivni', 'on')
+                    and is_state('binary_sensor.' ~ id ~ '_potrebne_teplo', 'on')
+                    and is_number(demand) and 1 < demand | float(0) <= 100
+                    and demand | float(0) >= min_d | float(101) %}
+                {% set ns.demands = ns.demands + [demand | float(0)] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.valid and ns.demands | count >= [min_z | int(99), 1] | max
+               and ns.demands | count > 0
+               and ns.demands | average(0) >= [min_a | float(999), 15] | max }}
+      - condition: template
+        value_template: '{{ confirmed_zone_policy_ok }}'
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: 'on'
+      - condition: state
+        entity_id: switch.kotel_rele_spinac
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.topny_system_enable
+        state: 'on'
+      - condition: state
+        entity_id: input_select.topny_rezim
+        state:
+        - Auto
+        - Eco
+        - Boost
+      - condition: state
+        entity_id: binary_sensor.kotel_mode_off_block
+        state: 'off'
+      - condition: state
+        entity_id: input_select.heating_flow_state_v4
+        state: NORMAL
+      - condition: state
+        entity_id: input_boolean.heating_service_mode
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.heating_flow_relief_lockout
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.heating_fault_recovery_pending
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.boiler_ww3wayvalve
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.boiler_wwcharging
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.boiler_tapwateractive
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.heating_boiler_fault_clear
+        state: 'on'
+      - condition: state
+        entity_id: sensor.system_bus_status
+        state: connected
+      - condition: numeric_state
+        entity_id: sensor.boiler_heatblock
+        below: 72
+      - action: logbook.log
+        data:
+          name: Thermostat shadow
+          message: ON intent
