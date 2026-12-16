@@ -1,4 +1,14 @@
 # Thermostat architecture review — 2026-12-16
+
+## Binding target clarified by owner (2026-12-16)
+
+HA replaces the former Honeywell room thermostat, not the Bosch controller. TRVs independently regulate rooms. The normal heat-request signal is the logical OR of valid requesting zones: one requesting zone is sufficient; no requesting zone means no normal request. Separate demand from existing safety authorization. One normal relay owner will handle both directions, using only the external thermostat contact. Bosch alone controls burner ignition, modulation, water temperature, pump, diverter and internal protections. No EMS parameter writes, forced ignition, pump/valve commands, or AI actuation. Room schedules, ECO/COMFORT/MANUAL/BOOST and passive monitoring remain.
+
+Owner states that hydraulic flow is guaranteed. Record this as owner-provided site information, not independently measured evidence or resolution of historical 2964/2965 incidents. Do not introduce additional routine flow optimization or auxiliary demand criteria into the target architecture. Existing safety protections remain in force pending separate qualified review; the statement is not authorization to remove or bypass them. No production change in this PR. Existing documented fault evidence remains relevant to safety review.
+
+The historical audit below describes the current implementation, not the desired normal demand rule. Existing delays, PI thresholds, WW interruptions and target mutation are not new architectural requirements; any change to current safety-relevant behavior requires regression evidence and review. 
+
+## Historical audit and migration constraints
 Status: design only, no deployment.
 Goal: one normal thermostat demand owner in HA, Bosch owns burner, pump and diverter. Preserve schedules, manual overrides and passive monitoring. One requesting zone is legitimate but does not prove physical flow.
 Live inventory: WW interlock 1791310763182, V4 start 1791376426962, independent guard heating_v4_relay_lockout_guard, recovery 1790189620167, memory 1790189549824, periodic reconcile 1791543743116, hydraulic support start/guard, lockout limit and fail-safe guards enabled. Legacy low-flow guards and legacy start disabled.
