@@ -161,9 +161,9 @@
         entity_id: switch.kotel_rele_spinac
         state: "on"
       - action: logbook.log
-            data:
-              name: Thermostat shadow
-              message: OFF intent
+        data:
+          name: Thermostat shadow
+          message: OFF intent
     - conditions:
       - condition: state
         entity_id: binary_sensor.kotel_should_be_on
