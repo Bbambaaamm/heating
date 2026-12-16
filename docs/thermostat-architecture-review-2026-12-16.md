@@ -16,6 +16,10 @@ The owner explicitly reports that an expert assessment of the installation has b
 
 The owner reports that a service technician attended the installation in person and completed all necessary repairs. According to the owner, the boiler currently has no faults and hydraulic flow is guaranteed. This supersedes the earlier owner-reported uncertainty about whether repair work had been performed. The exact visit date, technician identity, repair details, measurements and service report were not supplied; this is a record of the owner's confirmation, not independent verification. Historical incidents remain historical evidence, not a claim that the boiler is currently faulty. This entry does not by itself establish the scope of any approval to remove HA safety functions or authorize production activation.
 
+### Scope of technician assessment — owner confirmation (2026-12-16)
+
+The owner explicitly confirms that the attending service technician also assessed removal of the additional protective automations in Home Assistant. This supplements the preceding owner-reported repair and hydraulic-flow confirmation. The owner's statement is recorded as such; the technician's written conclusions, specific approved changes and service report have not been supplied or independently reviewed. This documentation update does not itself change any active configuration, establish a completed safety review or activate a release.
+
 ## Historical audit and migration constraints
 Status: design only, no deployment.
 Goal: one normal thermostat demand owner in HA, Bosch owns burner, pump and diverter. Preserve schedules, manual overrides and passive monitoring. One requesting zone is legitimate but does not prove physical flow.
