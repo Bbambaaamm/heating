@@ -12,6 +12,10 @@ The historical audit below describes the current implementation, not the desired
 
 The owner explicitly reports that an expert assessment of the installation has been performed, hydraulic flow is guaranteed, and the boiler has no current faults. The owner requests a simple room-demand thermostat, with autonomous Bosch operation and no additional HA protective interventions. This records the owner's statements, not an independently reviewed service report or live diagnostic measurement. The scope and conclusions of the expert assessment, including whether it specifically approves removal of existing HA protective functions, have not been independently verified. Historical incident records remain unchanged. No live configuration change or release approval is implied by this record.
 
+### Service visit and repair — owner update (2026-12-16)
+
+The owner reports that a service technician attended the installation in person and completed all necessary repairs. According to the owner, the boiler currently has no faults and hydraulic flow is guaranteed. This supersedes the earlier owner-reported uncertainty about whether repair work had been performed. The exact visit date, technician identity, repair details, measurements and service report were not supplied; this is a record of the owner's confirmation, not independent verification. Historical incidents remain historical evidence, not a claim that the boiler is currently faulty. This entry does not by itself establish the scope of any approval to remove HA safety functions or authorize production activation.
+
 ## Historical audit and migration constraints
 Status: design only, no deployment.
 Goal: one normal thermostat demand owner in HA, Bosch owns burner, pump and diverter. Preserve schedules, manual overrides and passive monitoring. One requesting zone is legitimate but does not prove physical flow.
