@@ -1,7 +1,7 @@
 # Offline fixture ONLY. Not included by production configuration.
 # Shadow actions log intent rather than actuating devices.
-- id: thermostat_owner_candidate_shadow
-  alias: Thermostat owner candidate shadow
+- id: thermostat_owner_candidate_shadow_on
+  alias: Thermostat owner candidate shadow ON
   initial_state: false
   mode: restart
   trigger:
@@ -133,37 +133,9 @@
          and ns.demands | count > 0
          and ns.demands | average(0) >= [min_a | float(999), 15] | max) }}
     id: confirmed_policy_blocked
-  - trigger: state
-    entity_id: sensor.kotel_effective_off_delay_sec
-    to: null
-    id: off_delay_change
   condition: []
   action:
   - choose:
-    - conditions:
-      - condition: state
-        entity_id: binary_sensor.kotel_should_be_on
-        state: 'off'
-      sequence:
-      - condition: state
-        entity_id: binary_sensor.kotel_should_be_on
-        state: "off"
-      - condition: state
-        entity_id: switch.kotel_rele_spinac
-        state: "on"
-      - delay:
-          # Po zániku požadavku nenechávej hořák běžet proti zavírajícím TRV.
-          seconds: "{{ [[states('sensor.kotel_effective_off_delay_sec') | int(10), 0] | max, 30] | min }}"
-      - condition: state
-        entity_id: binary_sensor.kotel_should_be_on
-        state: "off"
-      - condition: state
-        entity_id: switch.kotel_rele_spinac
-        state: "on"
-      - action: logbook.log
-        data:
-          name: Thermostat shadow
-          message: OFF intent
     - conditions:
       - condition: state
         entity_id: binary_sensor.kotel_should_be_on
@@ -335,3 +307,48 @@
         data:
           name: Thermostat shadow
           message: ON intent
+- id: thermostat_owner_candidate_shadow_off
+  alias: Thermostat owner candidate shadow OFF
+  initial_state: false
+  mode: restart
+  trigger:
+  - trigger: state
+    entity_id: binary_sensor.kotel_should_be_on
+    to: ['on', 'off', 'unknown', 'unavailable']
+  - trigger: state
+    entity_id: sensor.kotel_effective_off_delay_sec
+    to: null
+  - trigger: state
+    entity_id: switch.kotel_rele_spinac
+    to: null
+  - trigger: homeassistant
+    event: start
+  - trigger: event
+    event_type: automation_reloaded
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: 'off'
+      sequence:
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: "off"
+      - condition: state
+        entity_id: switch.kotel_rele_spinac
+        state: "on"
+      - delay:
+          # Po zániku požadavku nenechávej hořák běžet proti zavírajícím TRV.
+          seconds: "{{ [[states('sensor.kotel_effective_off_delay_sec') | int(10), 0] | max, 30] | min }}"
+      - condition: state
+        entity_id: binary_sensor.kotel_should_be_on
+        state: "off"
+      - condition: state
+        entity_id: switch.kotel_rele_spinac
+        state: "on"
+      - action: logbook.log
+        data:
+          name: Thermostat shadow
+          message: OFF intent
