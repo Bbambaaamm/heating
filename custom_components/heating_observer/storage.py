@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import stat
 from pathlib import Path
 
 
@@ -59,3 +61,35 @@ class Journal:
         if checkpoint:
             self._atomic(self.model_path, model)
             self._atomic(self.root / "report.json", report)
+
+
+def discard_observer_data(root: Path) -> dict:
+    """Discard only known observer-owned files after the observer is disabled.
+
+    Called during HA setup before any observer writer is created. Never follows
+    symlinks, never recurses, and never touches HA Recorder or configuration.
+    """
+    if root.name != "heating_observer_data" or root.is_symlink():
+        raise ValueError("Unexpected observer data directory")
+    if not root.exists():
+        return {"files": 0, "bytes": 0, "skipped": []}
+    if not root.is_dir():
+        raise ValueError("Observer data path is not a directory")
+    pattern = re.compile(
+        r"(?:agent-platform\.sqlite3(?:-wal|-shm|-journal)?"
+        r"|(?:samples|episodes)\.jsonl(?:\.[1-9][0-9]*)?"
+        r"|model-[A-Za-z0-9_-]{1,64}\.json(?:\.tmp)?"
+        r"|report\.json(?:\.tmp)?)"
+    )
+    files = 0
+    size = 0
+    skipped = []
+    for path in root.iterdir():
+        info = path.lstat()
+        if not pattern.fullmatch(path.name) or not stat.S_ISREG(info.st_mode):
+            skipped.append(path.name)
+            continue
+        path.unlink()
+        size += info.st_size
+        files += 1
+    return {"files": files, "bytes": size, "skipped": sorted(skipped)}

@@ -15,6 +15,8 @@ import sqlite3
 from typing import Any
 from uuid import uuid4
 
+from . import storage_budget
+
 SCHEMA_VERSION = "1.0"
 
 
@@ -27,20 +29,32 @@ def _iso(timestamp: float) -> str:
 
 
 class AgentDatabase:
-    def __init__(self, path: Path, revision: str):
+    def __init__(self, path: Path, revision: str, *, bounded: bool = False, archive: Path | None = None):
         self.path = path
         self.revision = revision
+        self.bounded = bounded
+        self.archive = archive
+        self.rotations = 0
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=10)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys=ON")
-        connection.execute("PRAGMA journal_mode=WAL")
+        if self.bounded:
+            try:
+                storage_budget.configure_connection(connection)
+            except Exception:
+                connection.close()
+                raise
+        else:
+            connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("PRAGMA synchronous=NORMAL")
         return connection
 
     def initialize(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        if self.bounded:
+            storage_budget.check_existing(self.path)
         with closing(self._connect()) as db:
             db.executescript(
                 """
@@ -320,6 +334,18 @@ class AgentDatabase:
             if age is None:
                 result.append(f"unknown_age_{key}")
         return sorted(set(result))
+
+    def prepare_batch(self) -> bool:
+        if not self.bounded:
+            return False
+        try:
+            if storage_budget.rotate_if_needed(self.path, self.archive):
+                self.rotations += 1
+                self.initialize()
+                return True
+        except (OSError, sqlite3.Error) as error:
+            raise storage_budget.DiagnosticBudgetExceeded("Archive operation failed; diagnostic writes paused") from error
+        return False
 
     def write_batch(
         self,
@@ -973,6 +999,10 @@ class AgentDatabase:
 
             return {
                 "backend": "sqlite",
+                "active_segment_only": self.bounded,
+                "rotations_this_session": self.rotations,
+                "active_bytes": storage_budget.active_bytes(self.path),
+                "active_limit_bytes": storage_budget.LIMIT if self.bounded else None,
                 "schema_version": SCHEMA_VERSION,
                 "database_bytes": self.path.stat().st_size if self.path.exists() else 0,
                 "events": count("event_log"),
@@ -1082,3 +1112,4 @@ class AgentDatabase:
                 "average_requesting_zones_mean": (sum(zones) / len(zones)) if zones else None,
                 "meaning": "observed baseline only; not an operating or safety limit",
             }
+

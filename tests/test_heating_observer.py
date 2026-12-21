@@ -265,7 +265,7 @@ class ObserverEngineTests(unittest.TestCase):
             sorted(p.stem for p in root.glob("*.py")),
             ["__init__", "agents", "const", "cycle", "database", "engine", "gates",
              "ignition", "intelligence", "mechanisms", "optimization", "permissions", "replay", "safety", "sensor",
-             "storage", "watchdog"],
+             "storage", "storage_budget", "watchdog"],
         )
 
 
@@ -300,6 +300,20 @@ class ObserverRuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def drain(self):
         await self.hass.async_block_till_done()
         await self.runtime.queue.join()
+
+    async def test_disabled_startup_discards_only_explicit_observer_data(self):
+        from custom_components.heating_observer import async_setup
+        root = Path(self.hass.config.path("heating_observer_data"))
+        root.mkdir()
+        (root / "agent-platform.sqlite3").write_bytes(b"obsolete")
+        recorder = Path(self.hass.config.path("home-assistant_v2.db"))
+        recorder.write_bytes(b"keep")
+        cfg = {DOMAIN: {"observer_enabled": False, "discard_diagnostic_data_on_start": True}}
+        self.assertTrue(await async_setup(self.hass, cfg))
+        self.assertFalse((root / "agent-platform.sqlite3").exists())
+        self.assertEqual(recorder.read_bytes(), b"keep")
+        self.assertNotIn(DOMAIN, self.hass.data)
+        self.assertEqual(self.calls, [])
 
     async def test_homeassistant_stop_event_does_not_double_unsubscribe(self):
         await self.runtime.start()
@@ -372,6 +386,21 @@ class ObserverRuntimeTests(unittest.IsolatedAsyncioTestCase):
             for old,new in (("0","54.9"),("54.9","0"),("unavailable","54.9")):
                 self.runtime._changed(event(old,new))
             self.assertEqual(enqueue.call_count,3)
+
+    async def test_analog_coalescing_preserves_unknown_and_boiler_edges(self):
+        from homeassistant.core import Event, State
+        self.runtime.config["coalesce_analog"] = True
+        def event(entity, old, new, unit="°C"):
+            return Event("state_changed", {"entity_id": entity,
+                "old_state": State(entity, old, {"unit_of_measurement": unit}),
+                "new_state": State(entity, new, {"unit_of_measurement": unit})})
+        with patch.object(self.runtime, "enqueue") as enqueue:
+            self.runtime._changed(event(INPUTS["flow"], "45", "46"))
+            enqueue.assert_not_called()
+            self.runtime._changed(event(INPUTS["flow"], "46", "unavailable"))
+            self.runtime._changed(event(INPUTS["code"], "200", "2964"))
+            self.runtime._changed(event(INPUTS["relay"], "off", "on"))
+            self.assertEqual(enqueue.call_count, 3)
 
     async def test_idle_retention_cannot_hide_a_start_after_fifty_seconds(self):
         baseline=self.runtime.snapshot("startup")
@@ -755,3 +784,4 @@ class ObserverRuntimeTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
