@@ -7,6 +7,7 @@ import json
 from datetime import timedelta
 from functools import partial
 import logging
+import sqlite3
 from pathlib import Path
 
 import voluptuous as vol
@@ -38,6 +39,7 @@ from .optimization import (
 from .replay import ReplayValidationAgent
 from .safety import SafetySentinel
 from .storage import Journal
+from .storage_budget import DiagnosticBudgetExceeded
 from .watchdog import AgentWatchdog
 
 _LOGGER = logging.getLogger(__name__)
@@ -47,6 +49,12 @@ CONFIG_SCHEMA = vol.Schema({
         vol.Optional("sample_seconds", default=10): vol.All(vol.Coerce(int), vol.Range(min=5, max=30)),
         vol.Optional("telemetry_gap_seconds", default=45): vol.All(vol.Coerce(int), vol.Range(min=30, max=300)),
         vol.Optional("comparison_lead_seconds", default=60): vol.All(vol.Coerce(int), vol.Range(min=10, max=180)),
+        vol.Optional("observer_enabled", default=True): cv.boolean,
+        vol.Optional("bounded_database", default=True): cv.boolean,
+        vol.Optional("archive_directory", default=""): cv.string,
+        vol.Optional("coalesce_analog", default=False): cv.boolean,
+        vol.Optional("publish_seconds", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=60)),
+        vol.Optional("cache_seconds", default=60): vol.All(vol.Coerce(int), vol.Range(min=60, max=900)),
         vol.Optional("journal_mb", default=16): vol.All(vol.Coerce(int), vol.Range(min=2, max=64)),
     }),
 }, extra=vol.ALLOW_EXTRA)
@@ -153,6 +161,8 @@ class Runtime:
         self.last_safety_status = None
         self.permission_audit_persisted = False
         self.last_optimization_at = 0.0
+        self.last_cache_at = 0.0
+        self.last_publish_at = 0.0
         self.cached_optimization = {
             "window_seconds": 86400,
             "samples": 0,
@@ -304,7 +314,19 @@ class Runtime:
                         and all(s.attributes.get("unit_of_measurement") in ("µA", "μA", "uA")
                                 and not s.attributes.get("restored") for s in (old, new))):
                     return
-        self.enqueue(event.data["entity_id"])
+        entity = event.data["entity_id"]
+        # Routine analog jitter uses the periodic sample; keep unknown,
+        # restored/unit changes and every discrete demand/fault/actuator edge.
+        if self.config.get("coalesce_analog") and entity in {
+            INPUTS[k] for k in ("block", "flow", "average_demand")
+        }:
+            old, new = event.data.get("old_state"), event.data.get("new_state")
+            if (old is not None and new is not None
+                    and number(old.state) is not None and number(new.state) is not None
+                    and old.attributes.get("unit_of_measurement") == new.attributes.get("unit_of_measurement")
+                    and not old.attributes.get("restored") and not new.attributes.get("restored")):
+                return
+        self.enqueue(entity)
 
     @callback
     def _interval(self, now):
@@ -363,6 +385,7 @@ class Runtime:
             cycles = []
             diagnostics = []
             knowledge_entries = []
+            safety_changed = False
             try:
                 if sample is None:
                     return
@@ -391,11 +414,12 @@ class Runtime:
                 replay_result = None
                 intelligence_result = None
                 if self.engine.data["generation"] != self.last_replay_generation:
-                    replay_result = self.replay_agent.run(
-                        deepcopy(self.engine.data["episodes"]),
-                        revision=self.engine.revision,
-                        generation=self.engine.data["generation"],
-                        lead_budget=self.config["comparison_lead_seconds"],
+                    replay_result = await self.hass.async_add_executor_job(
+                        partial(self.replay_agent.run,
+                            deepcopy(self.engine.data["episodes"]),
+                            revision=self.engine.revision,
+                            generation=self.engine.data["generation"],
+                            lead_budget=self.config["comparison_lead_seconds"]),
                     )
                     intelligence_result = self.intelligence_agent.propose(replay_result)
                     self.cached_replay = replay_result
@@ -467,6 +491,11 @@ class Runtime:
 
                 if self.database is not None:
                     try:
+                        rotated = await self.hass.async_add_executor_job(self.database.prepare_batch)
+                        if rotated:
+                            self.last_cache_at = 0.0
+                            self.last_optimization_at = 0.0
+                            self.permission_audit_persisted = False
                         await self.hass.async_add_executor_job(
                             self.database.write_batch,
                             sample, cycles, events, diagnostics, knowledge_entries,
@@ -526,18 +555,32 @@ class Runtime:
                                 )
                             )
                             self.permission_audit_persisted = True
-                        if checkpoint:
+                        if rotated or diagnostics or float(sample["t"]) - self.last_cache_at >= self.config["cache_seconds"]:
                             await self._refresh_agent_cache()
+                            self.last_cache_at = float(sample["t"])
+                    except DiagnosticBudgetExceeded as error:
+                        self.agent_storage_error = type(error).__name__
+                        self.database = None
+                        self.cached_agent_stats = {"backend": "unavailable", "reason": str(error)}
+                        _LOGGER.warning("Heating agent SQLite paused: %s", error)
                     except Exception as error:
                         self.agent_storage_error = type(error).__name__
-                        _LOGGER.exception("Heating agent database could not record an observation")
+                        if isinstance(error, sqlite3.Error) and getattr(error, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL:
+                            self.database = None
+                            self.cached_agent_stats = {"backend": "unavailable", "reason": "SQLite capacity reached"}
+                            _LOGGER.warning("Heating agent SQLite paused after SQLITE_FULL")
+                        else:
+                            _LOGGER.exception("Heating agent database could not record an observation")
             except Exception as error:
                 self.storage_error = self.storage_error or type(error).__name__
                 self.capture_gap = True
                 _LOGGER.exception("Heating observer processing failed")
             finally:
                 self.queue.task_done()
-                async_dispatcher_send(self.hass, SIGNAL)
+                now = dt_util.utcnow().timestamp()
+                if events or cycles or diagnostics or safety_changed or now - self.last_publish_at >= self.config["publish_seconds"]:
+                    self.last_publish_at = now
+                    async_dispatcher_send(self.hass, SIGNAL)
 
     async def stop(self, event=None):
         if self.closing:
@@ -561,6 +604,7 @@ class Runtime:
             _LOGGER.exception("Heating observer checkpoint at shutdown failed")
         if self.database is not None:
             try:
+                await self.hass.async_add_executor_job(self.database.prepare_batch)
                 await self.hass.async_add_executor_job(
                     self.database.write_batch, None, [], events, [], [],
                 )
@@ -582,6 +626,9 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     if DOMAIN not in config:
         return True
     cfg = CONFIG_SCHEMA(config)[DOMAIN]
+    if not cfg["observer_enabled"]:
+        _LOGGER.warning("Passive heating observer disabled for diagnostic isolation; no changes to heating control")
+        return True
     root = Path(hass.config.path("heating_observer_data"))
     journal = Journal(root, cfg["site_revision"], max_bytes=cfg["journal_mb"] * 1024 * 1024)
     try:
@@ -596,9 +643,16 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         _LOGGER.exception("Heating observer model is incompatible; keep it and select a new site_revision")
         return False
 
-    database = AgentDatabase(root / "agent-platform.sqlite3", cfg["site_revision"])
+    database = AgentDatabase(root / "agent-platform.sqlite3", cfg["site_revision"],
+                             bounded=cfg["bounded_database"],
+                             archive=Path(cfg["archive_directory"]) if cfg["archive_directory"] else None)
+    database_budget_reason = None
     try:
         await hass.async_add_executor_job(database.initialize)
+    except DiagnosticBudgetExceeded as error:
+        database_budget_reason = str(error)
+        _LOGGER.warning("Heating agent SQLite paused: %s", error)
+        database = None
     except Exception:
         _LOGGER.exception("Heating agent SQLite database unavailable; core observer will continue")
         database = None
@@ -616,7 +670,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         safety_invariants=invariant_data,
         database=database,
     )
+    if database_budget_reason:
+        runtime.agent_storage_error = "DiagnosticBudgetExceeded"
+        runtime.cached_agent_stats = {"backend": "unavailable", "reason": database_budget_reason}
     hass.data[DOMAIN] = runtime
     await runtime.start()
     await discovery.async_load_platform(hass, "sensor", DOMAIN, {}, config)
     return True
+
