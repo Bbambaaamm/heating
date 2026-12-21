@@ -53,6 +53,21 @@ FLOW_CONFIRMED_CHECKPOINT = {
 }
 
 class HeatingRuntimeSyncTests(unittest.TestCase):
+    # Owner-approved disablement of passive diagnostics only (2026-12-21).
+    PASSIVE_SNAPSHOT_DISABLED = frozenset({
+        "1790498888958",
+        "heating_response_pair_v2",
+        "heating_response_passive_log_v1",
+        "heating_restart_shadow_v1",
+        "heating_watchdog_clean_notification",
+    })
+    PASSIVE_SHADOW_DISABLED = frozenset({
+        "predictive_heating_learning_cycle",
+        "predictive_heating_shadow_evaluate",
+        "predictive_heating_coast_learning",
+        "predictive_heating_readiness_eval",
+    })
+
     @classmethod
     def setUpClass(cls):
         cls.automations = yaml.safe_load((ROOT / "automations.yaml").read_text(encoding="utf-8"))
@@ -224,7 +239,21 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                     actual["condition"] = deepcopy(expected["conditions"])
                     actual["action"] = deepcopy(expected["actions"])
                 self.assertEqual(normalize(actual), normalize(expected))
-                self.assertEqual(actual["initial_state"], snapshot["state"] == "on")
+                if snapshot["id"] in self.PASSIVE_SNAPSHOT_DISABLED:
+                    self.assertEqual(snapshot["state"], "on")
+                    self.assertIs(actual["initial_state"], False)
+                else:
+                    self.assertEqual(actual["initial_state"], snapshot["state"] == "on")
+
+    def test_owner_approved_passive_diagnostics_remain_disabled(self):
+        snapshots = {str(s["id"]): s for s in self.snapshots}
+        self.assertTrue(self.PASSIVE_SNAPSHOT_DISABLED <= snapshots.keys())
+        self.assertFalse(self.PASSIVE_SHADOW_DISABLED & snapshots.keys())
+        for ident in self.PASSIVE_SNAPSHOT_DISABLED | self.PASSIVE_SHADOW_DISABLED:
+            with self.subTest(automation=ident):
+                self.assertIn(ident, self.by_id)
+                self.assertIs(self.by_id[ident]["initial_state"], False)
+
 
     def test_restoring_waits_for_all_transient_readiness_inputs(self):
         actions = next(a['then'] for a in self.by_id['1790189620167']['action']
