@@ -5822,6 +5822,7 @@
       entity_id: automation.predictive_heating_dnesni_shadow_souhrn
 -
   id: predictive_heating_learning_cycle
+  initial_state: false
   alias: Predictive Heating – samoučení z komfortního cyklu
   description: 'Shadow learning v2: učí rychlost pouze z nepřerušeného 30min komfortního okna v Auto, bez manuálu,
     podpory dané zóny, poruchy a zásahu Flow V4. Změna cíle, režimu či ztráta dat vzorek vyřadí. MAE/last_error
@@ -6092,6 +6093,7 @@
     stored_traces: 30
 -
   id: predictive_heating_shadow_evaluate
+  initial_state: false
   alias: Predictive Heating – Shadow vyhodnocení
   description: Při skutečném startu komfortu změří pokojový deficit vůči cíli. comfort_* helpery ukládají počet,
     poslední podepsaný deficit, součet absolutních deficitů a jejich zobrazený průměr. Počítá se pouze povolený
@@ -6243,6 +6245,7 @@
     stored_traces: 30
 -
   id: predictive_heating_coast_learning
+  initial_state: false
   alias: Predictive Heating – učení tepelného dojezdu
   description: Shadow-only měření tepelné setrvačnosti po zhasnutí hořáku. Platný vzorek vyžaduje předchozí reálné
     hoření, aktivní demand zóny, normální Flow V4 a 15 minut bez nového hoření. Upravuje pouze PH coast helpery.
@@ -6366,6 +6369,7 @@
               entity_id: '{{ coast_helper }}'
 -
   id: predictive_heating_readiness_eval
+  initial_state: false
   alias: Predictive Heating – vyhodnocení připravenosti zón
   description: 'Shadow: confidence je pomocné skóre množství/dodávky/surrogate modelu, nikoli pravděpodobnost úspěchu.
     ready_for_active zůstává false, dokud není provedena nezávislá validace skutečného předstihu proti komfortu;
