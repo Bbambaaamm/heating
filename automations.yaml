@@ -2067,7 +2067,7 @@
   description: "Regresní watchdog pro všech 8 chytrých zón. Fyzická/UI změna cílové teploty nad ECO mimo aktivní rozvrhové okno musí aktivovat zónový MANUAL override. Watchdog pouze diagnostikuje: po krátké toleranci vytvoří persistentní upozornění a log, pokud MANUAL nevznikl. Při aktivaci MANUAL nebo vstupu zóny do rozvrhu upozornění uklidí."
   mode: "parallel"
   max: 16
-  initial_state: true
+  initial_state: false
   trigger:
     -
       trigger: "state"
@@ -4904,7 +4904,7 @@
         entity_id: "input_text.heating_pair_heartbeat"
       data:
         value: "v2:{{ as_timestamp(now())|int }}"
-  initial_state: true
+  initial_state: false
 -
   id: "heating_response_passive_log_v1"
   alias: "Topení – pasivní záznam povelů a odezvy"
@@ -4998,7 +4998,7 @@
       data:
         name: "Topení – odezva DATA"
         message: "{{ record|to_json }}"
-  initial_state: true
+  initial_state: false
 -
   id: "heating_restart_shadow_v1"
   alias: "Topení – pasivní pravidla interních restartů"
@@ -5103,7 +5103,7 @@
               name: "Topení – restart nanečisto"
               message: "{% set e=repeat.item %}{% set labels={'shadow_baseline':'Nový začátek pozorování','shadow_internal_restart':'Interní restart zachycen','shadow_other_start':'První nebo nezařazený start','shadow_warning_on':'Podmínka začala platit','shadow_warning_off':'Podmínka přestala platit','shadow_fault_first':'První hlášení poruchy','shadow_fault_update':'Další hlášení stejné skupiny poruch','shadow_episode_closed':'Okno restartu vyhodnoceno'} %}{{ labels.get(e.kind,e.kind) }}.{% if e.get('rule') is not none %} Pravidlo R{{ e.rule }}.{% endif %}{% if e.get('duration_s') is not none %} Délka {{ e.duration_s }} s.{% endif %}{% if e.get('outcome') %} Výsledek {{ e.outcome }}; důvod {{ e.reason }}.{% endif %}{% if e.get('leads_s') %} Předstihy R1/R2/R3: {{ e.leads_s|to_json }} s.{% endif %} Blok {{ s.block }} °C; hlavic PI≥10 %: {{ s.c10 }}. Pouze pozorování."
               entity_id: "sensor.heating_observer_learning"
-  initial_state: true
+  initial_state: false
 -
   id: "heating_trv_test_timeout_20260920"
   alias: "Topení – test hlavic – automatické ukončení"
@@ -5297,7 +5297,7 @@
         notification_id: "heating_watchdog_connectivity_unhealthy"
         title: "Topení – problém s hlavicí"
         message: "{% set count = states('sensor.heating_valves_unhealthy_count') | int(0) %}\n{% set bad = state_attr('sensor.heating_valves_unhealthy_count', 'unhealthy_entities') or [] %}\n⚠️ Heating Watchdog zjistil {{ count }} problematických hlavic.\n{% if bad | count > 0 %}\nDotčené: {% for e in bad %}{{ entity_name(e) }}{% if not loop.last %}, {% endif %}{% endfor %}\n{% endif %}\nKontrola: dostupnost komunikace a poslední aktualizace hlavice (limit 180 min).\nPo obnovení komunikace se upozornění automaticky smaže."
-  initial_state: true
+  initial_state: false
 
 # Independent relay-OFF guard; current root pair covered by tests/test_v4_single_zone_policy_runtime.py
 - id: heating_v4_relay_lockout_guard
