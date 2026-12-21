@@ -4,7 +4,7 @@ heating_observer:
   site_revision: hydraulika-20260921-neoverena
   sample_seconds: 30
   telemetry_gap_seconds: 75
-  observer_enabled: true
+  observer_enabled: false
   coalesce_analog: true
   publish_seconds: 15
   cache_seconds: 300
