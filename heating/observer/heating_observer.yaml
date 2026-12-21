@@ -5,6 +5,8 @@ heating_observer:
   sample_seconds: 30
   telemetry_gap_seconds: 75
   observer_enabled: false
+  # Explicit owner request: discard only observer data on next controlled startup.
+  discard_diagnostic_data_on_start: true
   coalesce_analog: true
   publish_seconds: 15
   cache_seconds: 300
