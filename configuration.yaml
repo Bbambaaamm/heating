@@ -35,3 +35,13 @@ homeassistant:
 # 🐚 Shell příkazy dostupné z automací
 shell_command:
   export_entities_snapshot: /config/scripts/export_entities_to_git.sh
+
+
+# High-frequency passive diagnostic cache; live entities remain available.
+# All room data, boiler feedback and Zigbee availability stay recorded.
+recorder:
+  exclude:
+    entities:
+      - sensor.heating_agent_platform
+      - sensor.heating_agent_release_gate
+      - sensor.heating_observer_status
