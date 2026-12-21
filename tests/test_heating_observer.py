@@ -301,6 +301,20 @@ class ObserverRuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.hass.async_block_till_done()
         await self.runtime.queue.join()
 
+    async def test_disabled_startup_discards_only_explicit_observer_data(self):
+        from custom_components.heating_observer import async_setup
+        root = Path(self.hass.config.path("heating_observer_data"))
+        root.mkdir()
+        (root / "agent-platform.sqlite3").write_bytes(b"obsolete")
+        recorder = Path(self.hass.config.path("home-assistant_v2.db"))
+        recorder.write_bytes(b"keep")
+        cfg = {DOMAIN: {"observer_enabled": False, "discard_diagnostic_data_on_start": True}}
+        self.assertTrue(await async_setup(self.hass, cfg))
+        self.assertFalse((root / "agent-platform.sqlite3").exists())
+        self.assertEqual(recorder.read_bytes(), b"keep")
+        self.assertNotIn(DOMAIN, self.hass.data)
+        self.assertEqual(self.calls, [])
+
     async def test_homeassistant_stop_event_does_not_double_unsubscribe(self):
         await self.runtime.start()
         await self.drain()
