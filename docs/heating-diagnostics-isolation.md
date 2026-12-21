@@ -1,7 +1,54 @@
 # Diagnostika topení: odlehčení, izolace a segmentace
 
+
+## Rozhodnutí vlastníka 21. 12. 2026: vypnout kompletní pasivní diagnostiku a smazat její data
+
+Tato revize nahrazuje předchozí preferenci archivace. V konfiguraci je nyní
+`observer_enabled: false` a výslovný jednorázově zamýšlený přepínač
+`discard_diagnostic_data_on_start: true`. Při kontrolovaném startu HA
+integrace nevytvoří žádný observer, pracovníka ani diagnostické senzory; odstraní
+pouze známé soubory v `/config/heating_observer_data` (SQLite včetně sidecarů,
+vzorky, epizody, modely a reporty). Neprochází podsložky ani symlinky; neznámé
+soubory oznámí a ponechá, Recorder a konfiguraci nikdy nemaže. Není nutná
+externí archivace. Po ověření výsledku lze přepínač discard vrátit na false.
+Funkce se při zapnutém observeru nikdy nespouští.
+
+V repozitáři vypnuty také čistě pasivní YAML automace:
+- `1790498888958` (MANUAL pouze oznámení, chyba chybějícího atributu teploty);
+- `heating_watchdog_clean_notification` (pouze oznámení, map místo entity ID);
+- `heating_response_pair_v2`, `heating_response_passive_log_v1`,
+  `heating_restart_shadow_v1` (diagnostické logy/pomocníky);
+- `predictive_heating_learning_cycle`, `predictive_heating_shadow_evaluate`,
+  `predictive_heating_coast_learning`, `predictive_heating_readiness_eval`
+  (shadow-only, zápisy pouze metrik ph_* a logů). Shadow summary už byl vypnut.
+  Vyhledání referencí v Git neukázalo řídicí spotřebitele těchto metrik;
+  před živým nasazením ověřit aktuální UI konfiguraci.
+
+Ochrany a skutečně řídicí automace se nemění: nezávislá V4 blokace relé,
+integrita MANUAL cíle, senzory počtu/demand zón i watchdog konektivity
+sdílený s reliability failsafe zůstávají. OIG Cloud 2.0.6-pre.10 řídí také baterii,
+proto ho nevypínat ani nemazat jeho data na základě logovací chyby.
+
+**Starší postup archivace a A/B režim uvedené níže jsou pouze alternativy**
+pro případ pozdějšího obnovení diagnostiky. Aktuální preferovaný režim je
+diagnostika vypnutá. Nenasazovat celé automations.yaml plošným přepsáním živého
+souboru; správce porovná a aplikuje pouze uvedené pasivní změny, ověří CI
+s HA 2026.12.2, validaci konfigurace, bezpečné okno pro restart a nativní stavy
+požadavek / relé / hořák / čerpadlo / hlavice. Není oprávnění restartovat běžící
+HA nebo měnit ochrany automaticky. Potvrdit volné místo na disku a nepřítomnost
+diagnostických souborů po startu. Staré duplicitní záznamy v hlavním Recorderu
+se ponechávají do samostatné cílené kontroly, nikoli plošného mazání.
+
+### Další ověřené příčiny
+ConBee III: firmware 0x26510900 z 15.4.2024, výrobce uvádí 0x26550900
+z 14.4.2025; USB serial by-id, 115200 baud, deCONZ, Zigbee kanál 11.
+Log: watchdog TimeoutError a UART NoneType/Coordinator is not connected.
+Host log neposkytl důkaz fyzického USB odpojení. Firmware neaktualizovat bez
+ověřené Zigbee zálohy a místního bezpečného okna. Oficiální seznam:
+https://deconz.dresden-elektronik.de/deconz-firmware/
+
 ## Rozsah a zákaz zásahů
-Tento návrh mění pouze pasivní integraci a Recorder. Nemění žádnou automatizaci, relé, hlavici, rozvrh, bezpečnostní pravidlo ani řízení kotle. PR není oprávnění nasadit změny na živý HA. Restart HA provádí pouze oprávněný správce v bezpečném okně s kontrolou na místě.
+Tento návrh mění pouze pasivní integraci, čistě pasivní automatizace a Recorder. Nemění žádnou řídicí automatizaci, relé, hlavici, rozvrh, bezpečnostní pravidlo ani řízení kotle. PR není oprávnění nasadit změny na živý HA. Restart HA provádí pouze oprávněný správce v bezpečném okně s kontrolou na místě.
 
 ## Výchozí evidence (21. 12. 2026)
 SQLite Heating Agent Platform 17 486 888 960 B, 2 199 454 událostí, 1 736 061 vzorků; Recorder přibližně 3,21 GiB. Pozorováno 19 zahozených vzorků a přibližně 280 s mezera mezi zachycením a zápisem. Zaznamenány souběžné nedostupnosti koordinátoru/Zigbee zařízení; příčina neprokázána. CPU, RAM a I/O latence hostitele zatím nezměřeny.
