@@ -265,7 +265,7 @@ class ObserverEngineTests(unittest.TestCase):
             sorted(p.stem for p in root.glob("*.py")),
             ["__init__", "agents", "const", "cycle", "database", "engine", "gates",
              "ignition", "intelligence", "mechanisms", "optimization", "permissions", "replay", "safety", "sensor",
-             "storage", "watchdog"],
+             "storage", "storage_budget", "watchdog"],
         )
 
 
@@ -372,6 +372,21 @@ class ObserverRuntimeTests(unittest.IsolatedAsyncioTestCase):
             for old,new in (("0","54.9"),("54.9","0"),("unavailable","54.9")):
                 self.runtime._changed(event(old,new))
             self.assertEqual(enqueue.call_count,3)
+
+    async def test_analog_coalescing_preserves_unknown_and_boiler_edges(self):
+        from homeassistant.core import Event, State
+        self.runtime.config["coalesce_analog"] = True
+        def event(entity, old, new, unit="°C"):
+            return Event("state_changed", {"entity_id": entity,
+                "old_state": State(entity, old, {"unit_of_measurement": unit}),
+                "new_state": State(entity, new, {"unit_of_measurement": unit})})
+        with patch.object(self.runtime, "enqueue") as enqueue:
+            self.runtime._changed(event(INPUTS["flow"], "45", "46"))
+            enqueue.assert_not_called()
+            self.runtime._changed(event(INPUTS["flow"], "46", "unavailable"))
+            self.runtime._changed(event(INPUTS["code"], "200", "2964"))
+            self.runtime._changed(event(INPUTS["relay"], "off", "on"))
+            self.assertEqual(enqueue.call_count, 3)
 
     async def test_idle_retention_cannot_hide_a_start_after_fifty_seconds(self):
         baseline=self.runtime.snapshot("startup")
@@ -755,3 +770,4 @@ class ObserverRuntimeTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
