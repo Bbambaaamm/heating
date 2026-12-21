@@ -66,9 +66,9 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
         for path in sorted((ROOT / "docs").glob("runtime-automations-20261009-part*.json")):
             cls.snapshots.extend(json.loads(path.read_text(encoding="utf-8"))["objects"])
 
-    def test_all_48_runtime_automation_ids_unique(self):
-        self.assertEqual(len(self.automations), 48)
-        self.assertEqual(len(self.by_id), 48)
+    def test_all_49_runtime_automation_ids_unique(self):
+        self.assertEqual(len(self.automations), 49)
+        self.assertEqual(len(self.by_id), 49)
         self.assertEqual(len(self.snapshots), 28)
         self.assertEqual(len({s["id"] for s in self.snapshots}), 28)
         # Preserve the historical snapshot; only blueprint sources and the new
@@ -80,7 +80,8 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
             blueprints | {"1771525903912", "heating_v4_relay_lockout_guard", "predictive_heating_shadow_recalc",
                           "1791892386563", "1791892390174", "predictive_heating_today_shadow_summary",
                           "predictive_heating_learning_cycle", "predictive_heating_shadow_evaluate",
-                          "predictive_heating_coast_learning", "predictive_heating_readiness_eval"},
+                          "predictive_heating_coast_learning", "predictive_heating_readiness_eval",
+                          "heating_v4_capture_path_confirmation"},
         )
 
     def test_predictive_shadow_matches_deployed_configuration_and_helpers(self):
