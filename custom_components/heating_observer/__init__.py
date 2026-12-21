@@ -38,7 +38,7 @@ from .optimization import (
 )
 from .replay import ReplayValidationAgent
 from .safety import SafetySentinel
-from .storage import Journal
+from .storage import Journal, discard_observer_data
 from .storage_budget import DiagnosticBudgetExceeded
 from .watchdog import AgentWatchdog
 
@@ -50,6 +50,7 @@ CONFIG_SCHEMA = vol.Schema({
         vol.Optional("telemetry_gap_seconds", default=45): vol.All(vol.Coerce(int), vol.Range(min=30, max=300)),
         vol.Optional("comparison_lead_seconds", default=60): vol.All(vol.Coerce(int), vol.Range(min=10, max=180)),
         vol.Optional("observer_enabled", default=True): cv.boolean,
+        vol.Optional("discard_diagnostic_data_on_start", default=False): cv.boolean,
         vol.Optional("bounded_database", default=True): cv.boolean,
         vol.Optional("archive_directory", default=""): cv.string,
         vol.Optional("coalesce_analog", default=False): cv.boolean,
@@ -626,10 +627,21 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     if DOMAIN not in config:
         return True
     cfg = CONFIG_SCHEMA(config)[DOMAIN]
-    if not cfg["observer_enabled"]:
-        _LOGGER.warning("Passive heating observer disabled for diagnostic isolation; no changes to heating control")
-        return True
     root = Path(hass.config.path("heating_observer_data"))
+    if not cfg["observer_enabled"]:
+        _LOGGER.warning("Passive heating observer disabled; no changes to heating control")
+        if cfg["discard_diagnostic_data_on_start"]:
+            if DOMAIN in hass.data:
+                _LOGGER.error("Diagnostic cleanup refused: observer runtime still exists")
+            else:
+                try:
+                    removed = await hass.async_add_executor_job(discard_observer_data, root)
+                    _LOGGER.warning("Removed observer-owned diagnostic data: %s", removed)
+                except (OSError, ValueError):
+                    _LOGGER.exception("Diagnostic cleanup failed; observer remains disabled")
+        return True
+    if cfg["discard_diagnostic_data_on_start"]:
+        _LOGGER.warning("Diagnostic cleanup ignored while observer is enabled")
     journal = Journal(root, cfg["site_revision"], max_bytes=cfg["journal_mb"] * 1024 * 1024)
     try:
         saved = await hass.async_add_executor_job(journal.load)
