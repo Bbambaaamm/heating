@@ -166,27 +166,30 @@ class ThermostatHouse(unittest.IsolatedAsyncioTestCase):
 
     async def test_exposes_reconnect_after_support_cleared_in_both_halls(self):
         h = self.h
-        # Replay the ingest stage before the central correction. Check the
-        # selected control first, then the same report after deselection.
+        # On older Core versions, running a script before setup may lazily
+        # create the registry. Load the graph once, before the first event.
+        await self.load(previous=True)
+        guard = "input_boolean.heating_startup_reconcile_guard"
+        # Hold off reconciliation in the simulator to exercise the observed
+        # ordering: the TRV's two-second report precedes the Eco correction.
+        # This controls timing only. The incident need not involve HA startup.
+        h.set(guard, "on")
         for zone, old in HALLS.items():
             climate = f"climate.{zone}"
             helper = f"input_number.{zone}_last_comfort"
-            h.set(helper, str(old))
-            spec = next(a["use_blueprint"] for a in runtime.read("automations.yaml")
-                        if a.get("use_blueprint", {}).get("input", {}).get("climate_entity") == climate)
-            row = h.expanded_blueprint("smart_zone_schedule", spec["input"])
             attrs = dict(h.hass.states.get(climate).attributes, temperature=29)
             for selected, stored in [(climate, old), ("none", 29)]:
                 h.set(SUPPORT, selected)
                 h.set(climate, "unavailable")
-                before = h.hass.states.get(climate)
+                await self.settle()
                 h.hass.states.async_set(climate, "heat", attrs, context=Context())
-                await h.run_automation(row, {"trigger": {"platform": "state", "entity_id": climate,
-                                          "from_state": before, "to_state": h.hass.states.get(climate)},
-                                          "this": {"entity_id": "automation.test"}})
+                await self.settle()
+                await asyncio.sleep(2.4)
+                await self.settle()
                 self.assertEqual(float(self.state(helper)), stored)
                 self.assertEqual(self.state(f"input_boolean.{zone}_manual_override"), "off")
-        await self.load()
+        self.assertEqual(len(h.writes("input_number", "set_value")), 2)
+        h.set(guard, "off")
         await self.settle("heating_reconcile_requested")
         self.assertEqual(self.targets(), [15] * 8)
         for z in HALLS:

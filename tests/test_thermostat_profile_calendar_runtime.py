@@ -49,6 +49,14 @@ class ThermostatCalendar(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(windows, [WINDOW] if expected == "on" else [])
             h.set(WINDOWS, "ready", active_helpers=windows)
             async with asyncio.timeout(12):
+                # Some older HA releases return before the nested TRV →
+                # request → contact callbacks have all run. Await the actual
+                # reported contact, without firing any additional trigger.
+                await h.hass.async_block_till_done()
+                for _ in range(100):
+                    if h.hass.states.get(RELAY).state == expected:
+                        break
+                    await asyncio.sleep(0.01)
                 await h.hass.async_block_till_done()
             for entity in (WINDOW, REQUEST, RELAY):
                 self.assertEqual(h.hass.states.get(entity).state, expected, entity)
