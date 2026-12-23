@@ -1,5 +1,7 @@
 # Thermostat architecture review — 2026-12-16
 
+> Historický podklad. Pro rozhodnutí vlastníka z 23. 12. 2026, chování při ztrátě hlavice a stav implementace viz [profil termostatu a audit vazeb](thermostat-188-2026-12-23.md). Níže je zachován původní záznam.
+
 ## Binding target clarified by owner (2026-12-16)
 
 HA replaces the former Honeywell room thermostat, not the Bosch controller. TRVs independently regulate rooms. The normal heat-request signal is the logical OR of valid requesting zones: one requesting zone is sufficient; no requesting zone means no normal request. Separate demand from existing safety authorization. One normal relay owner will handle both directions, using only the external thermostat contact. Bosch alone controls burner ignition, modulation, water temperature, pump, diverter and internal protections. No EMS parameter writes, forced ignition, pump/valve commands, or AI actuation. Room schedules, ECO/COMFORT/MANUAL/BOOST and passive monitoring remain.

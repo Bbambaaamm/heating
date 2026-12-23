@@ -71,5 +71,9 @@ jobs:
         run: |
           python -m pip install -r requirements-test.txt
           python -m pip install --upgrade homeassistant==2026.12.2
+      - name: Verify the thermostat package independently on HA 2026.12.2
+        run: >-
+          timeout --signal=ABRT --kill-after=10s 90s
+          python -u -X faulthandler -m unittest discover -s tests -p 'test_thermostat_profile*.py' -v
       - name: Test HA 2026.12.2 with fake devices
         run: python -m unittest discover -s tests -v

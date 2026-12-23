@@ -1,5 +1,7 @@
 # #188 — nativní požadavek ON/OFF: audit a návrh
 
+> Historický podklad. Pro rozhodnutí vlastníka z 23. 12. 2026, chování při ztrátě hlavice a stav implementace viz [profil termostatu a audit vazeb](thermostat-188-2026-12-23.md). Níže je zachován původní záznam.
+
 Stav: implementovaný **offline kontrakt požadavku**, nikoliv nový aktivní regulátor.
 Navazuje na PR #184 a #185 a na pravidla AGENTS.md. Žádné změny živého HA,
 relé, hlavic, rozvrhů, EMS nebo ochran. Žádné schválení nasazení.

@@ -1,4 +1,5 @@
 """Run the staged thermostat package under real HA Core with fake I/O only."""
+import asyncio
 from copy import deepcopy
 import unittest
 
@@ -26,7 +27,8 @@ TELEMETRY = {
 class ThermostatNative(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.h = runtime.HeatingRuntimeTests()
-        await self.h.asyncSetUp()
+        async with asyncio.timeout(15):
+            await self.h.asyncSetUp()
         self.addAsyncCleanup(self.h.asyncTearDown)
         self.h.set(SERVICE, "off")
         self.h.set(RELAY, "off")
@@ -37,14 +39,16 @@ class ThermostatNative(unittest.IsolatedAsyncioTestCase):
         rows = runtime.read(PACKAGE)["automation"]
         self.assertEqual(len(rows), 1)
         PLATFORM_SCHEMA(deepcopy(rows[0]))
-        await self.h.load_automations(deepcopy(rows), startup=startup)
+        async with asyncio.timeout(15):
+            await self.h.load_automations(deepcopy(rows), startup=startup)
         if startup:
             await self.h.hass.async_start()
         await self.settle()
         self.assertEqual(self.h.hass.states.async_all("automation")[0].state, "on")
 
     async def settle(self):
-        await self.h.hass.async_block_till_done()
+        async with asyncio.timeout(15):
+            await self.h.hass.async_block_till_done()
 
     async def change(self, entity, value):
         self.h.set(entity, value)
@@ -144,3 +148,45 @@ class ThermostatNative(unittest.IsolatedAsyncioTestCase):
         self.h.set(ROOMS[0], "on")
         await self.load(startup=True)
         self.check("off", "off")
+
+    async def test_missing_entity_and_healthy_neighbour(self):
+        self.h.hass.states.async_remove(ROOMS[0])
+        await self.load()
+        await self.change(ROOMS[-1], "on")
+        self.check("on", "on")
+        await self.change(ROOMS[-1], "off")
+        self.check("off", "off")
+
+    async def test_reload_reconciles_real_output_difference(self):
+        self.h.set(ROOMS[1], "on")
+        await self.load()
+        self.h.hass.bus.async_fire("automation_reloaded")
+        await self.settle()
+        self.check("on", "on")
+        await self.change(ROOMS[1], "off")
+        self.check("off", "off")
+
+    async def test_burst_and_out_of_order_ack_recheck_current_intent(self):
+        await self.load()
+        for room in ROOMS:
+            self.h.set(room, "on")
+        await self.settle()
+        self.check("on", "on")
+        for room in ROOMS:
+            self.h.set(room, "off")
+        await self.settle()
+        self.check("off", "off")
+        # A late ON report arrives after every request has ended.
+        await self.change(RELAY, "on")
+        self.check("off", "off")
+
+    async def test_keep_operator_stop_during_reload_and_service_exit(self):
+        self.h.set(MASTER, "off")
+        self.h.set(SERVICE, "on")
+        self.h.set(ROOMS[4], "on")
+        await self.load(startup=True)
+        self.check("off")
+        await self.change(SERVICE, "off")
+        self.h.hass.bus.async_fire("automation_reloaded")
+        await self.settle()
+        self.check("off")

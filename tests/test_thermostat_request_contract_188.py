@@ -75,13 +75,18 @@ class NativeThermostatContract188(unittest.TestCase):
                 self.assertIn(ZONES[0], check(sample).unknown_rooms)
 
     def test_boundary_and_expired_off(self):
-        self.assertIs(check(reports(at=NOW-AGE)).room_request, Request.OFF)
-        self.assertIs(check(reports(at=NOW-AGE-1)).room_request, Request.OFF)
+        boundary = check(reports(at=NOW-AGE))
+        expired = check(reports(at=NOW-AGE-1))
+        self.assertIs(boundary.room_request, Request.OFF)
+        self.assertEqual(boundary.unknown_rooms, ())
+        self.assertIs(expired.room_request, Request.OFF)
+        self.assertEqual(set(expired.unknown_rooms), ZONE_IDS)
 
     def test_missing_room_and_unexpected_room(self):
         sample = reports()
         del sample[ZONES[0]]
         self.assertIs(check(sample).room_request, Request.OFF)
+        self.assertEqual(check(sample).unknown_rooms, (ZONES[0],))
         with self.assertRaises(ValueError):
             check({"not-a-zone": RoomReport(Request.ON, NOW, True)})
 

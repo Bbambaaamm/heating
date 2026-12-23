@@ -1,5 +1,7 @@
 # Unified thermostat migration — design only
 
+> Historický podklad. Pro rozhodnutí vlastníka z 23. 12. 2026, chování při ztrátě hlavice a stav implementace viz [profil termostatu a audit vazeb](thermostat-188-2026-12-23.md). Níže je zachován původní záznam.
+
 Status: NO-GO for production. No changes to HA, boiler or existing safety owners.
 Authority: AGENTS.md; PRs #184 and #185; issue #151.
 The boiler does not supply domestic hot water. WW flags are reported internal states, not proof of domestic water use.
