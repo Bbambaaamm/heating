@@ -1190,7 +1190,7 @@
             },
             {
               "type": "markdown",
-              "content": "### Dopad a další krok\n{% if not has_value('sensor.tz3000_jidelna_teplota') %}**Jídelna:** externí měření není dostupné. Zkontroluj baterie a kontakty čidla a poté dostupnost v Zigbee. Přehled používá teplotu hlavice.\n\n{% endif %}{% if state_attr('sensor.1p_chodba_stav_adaptacniho_behu','Valve_characteristic_found') != true %}**Chodba:** ověř pevné usazení hlavice a případný kód na jejím displeji. Adaptace není potvrzená; spuštění adaptace je samostatný servisní zásah.\n\n{% endif %}\n{% if has_value('sensor.tz3000_jidelna_teplota') and state_attr('sensor.1p_chodba_stav_adaptacniho_behu','Valve_characteristic_found') == true %}\nPro čidlo v jídelně a adaptaci chodby teď nejsou zobrazené žádné další kroky.\n{% endif %}",
+              "content": "### Dopad a další krok\n{% if state_attr('sensor.1p_chodba_stav_adaptacniho_behu','Valve_characteristic_found') != true %}**Chodba:** ověř pevné usazení hlavice a případný kód na jejím displeji. Adaptace není potvrzená; spuštění adaptace je samostatný servisní zásah.\n\n{% endif %}\n{% if state_attr('sensor.1p_chodba_stav_adaptacniho_behu','Valve_characteristic_found') == true %}\nAdaptace hlavice na chodbě je potvrzená.\n{% endif %}",
               "grid_options": {
                 "columns": "full",
                 "rows": "auto"
@@ -1365,7 +1365,7 @@
             },
             {
               "type": "markdown",
-              "content": "## Zdroje teplot\n**Sklep · Michal:** externí teploměr Xiaomi {{ states('sensor.mi_air_purifier_2h_teplota') ~ ' °C' if is_number(states('sensor.mi_air_purifier_2h_teplota')) else 'je nedostupný' }}. Hlavice {{ state_attr('climate.sklep_michal','current_temperature') if is_number(state_attr('climate.sklep_michal','current_temperature')) else '—' }} °C.\n\n**Jídelna:** {% if has_value('sensor.tz3000_jidelna_teplota') %}externí čidlo je dostupné.{% else %}externí čidlo není dostupné.{% endif %} Přehled ukazuje teplotu hlášenou hlavicí.\n\n<small>V přehledu je pro sklep zvolen stejný pokojový teploměr jako na stránce rozvrhů. Ostatní místnosti zobrazují teplotu hlavice. Zdroj zobrazené teploty sám nepotvrzuje, který vstup právě používá regulace.</small>",
+              "content": "## Zdroje teplot\n**Sklep · Michal:** externí teploměr Xiaomi {{ states('sensor.mi_air_purifier_2h_teplota') ~ ' °C' if is_number(states('sensor.mi_air_purifier_2h_teplota')) else 'je nedostupný' }}. Hlavice {{ state_attr('climate.sklep_michal','current_temperature') if is_number(state_attr('climate.sklep_michal','current_temperature')) else '—' }} °C.\n\n**Jídelna** · Teplotu měří hlavice. Aktuálně {{ (state_attr('climate.1p_jidelna', 'current_temperature') | string | replace('.', ',') ~ ' °C') if is_number(state_attr('climate.1p_jidelna', 'current_temperature')) else 'bez údaje' }}.\n\n<small>V přehledu je pro sklep zvolen stejný pokojový teploměr jako na stránce rozvrhů. Ostatní místnosti zobrazují teplotu hlavice. Zdroj zobrazené teploty sám nepotvrzuje, který vstup právě používá regulace.</small>",
               "grid_options": {
                 "columns": "full",
                 "rows": "auto"
@@ -1421,7 +1421,7 @@
             },
             {
               "type": "markdown",
-              "content": "{% macro row(entity, attribute) -%}\n{% set raw = state_attr(entity, attribute) if attribute else states(entity, with_unit=True) %}\n{{ ('—' if raw is none or raw in ['unknown','unavailable','none',''] else 'Ano' if raw == 'on' else 'Ne' if raw == 'off' else raw)|string|replace('|',' / ')|replace('\\n',' ')|e }}\n{%- endmacro %}\n## Zigbee · 1. patro\n\n| Zařízení | Hodnota |\n| :--- | :--- |\n| sensor.tz3000_cehuw1lw_ts011f_lqi | {{ row(\"sensor.tz3000_cehuw1lw_ts011f_lqi\", none) }} |\n| sensor.danfoss_etrv0103_lqi_4 | {{ row(\"sensor.danfoss_etrv0103_lqi_4\", none) }} |\n| sensor.danfoss_etrv0103_lqi_3 | {{ row(\"sensor.danfoss_etrv0103_lqi_3\", none) }} |\n| sensor.tz3000_mxzo5rhf_ts0201_lqi | {{ row(\"sensor.tz3000_mxzo5rhf_ts0201_lqi\", none) }} |\n| sensor.danfoss_etrv0103_lqi_5 | {{ row(\"sensor.danfoss_etrv0103_lqi_5\", none) }} |",
+              "content": "{% macro row(entity, attribute) -%}\n{% set raw = state_attr(entity, attribute) if attribute else states(entity, with_unit=True) %}\n{{ ('—' if raw is none or raw in ['unknown','unavailable','none',''] else 'Ano' if raw == 'on' else 'Ne' if raw == 'off' else raw)|string|replace('|',' / ')|replace('\\n',' ')|e }}\n{%- endmacro %}\n## Zigbee · 1. patro\n\n| Zařízení | Hodnota |\n| :--- | :--- |\n| sensor.tz3000_cehuw1lw_ts011f_lqi | {{ row(\"sensor.tz3000_cehuw1lw_ts011f_lqi\", none) }} |\n| sensor.danfoss_etrv0103_lqi_4 | {{ row(\"sensor.danfoss_etrv0103_lqi_4\", none) }} |\n| sensor.danfoss_etrv0103_lqi_3 | {{ row(\"sensor.danfoss_etrv0103_lqi_3\", none) }} |\n| sensor.danfoss_etrv0103_lqi_5 | {{ row(\"sensor.danfoss_etrv0103_lqi_5\", none) }} |",
               "grid_options": {
                 "columns": "full",
                 "rows": "auto"
