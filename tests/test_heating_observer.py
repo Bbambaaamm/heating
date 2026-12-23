@@ -12,11 +12,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+if __package__:
+    from .ha_test_registries import load_test_registries
+else:
+    from ha_test_registries import load_test_registries
+
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_setup as setup_loader
-from homeassistant.config_entries import ConfigEntries
-from homeassistant.helpers import device_registry, entity_registry
 from homeassistant.setup import async_setup_component
 
 from custom_components.heating_observer import CONFIG_SCHEMA, Runtime
@@ -622,10 +625,7 @@ class ObserverRuntimeTests(unittest.IsolatedAsyncioTestCase):
         source = Path(__file__).resolve().parents[1] / "custom_components/heating_observer"
         target = Path(self.tmp.name) / "custom_components/heating_observer"
         shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
-        self.hass.config_entries = ConfigEntries(self.hass, {})
-        device_registry.async_setup(self.hass)
-        await device_registry.async_load(self.hass, load_empty=True)
-        await entity_registry.async_load(self.hass, load_empty=True)
+        await load_test_registries(self.hass)
         self.assertTrue(await async_setup_component(self.hass, DOMAIN, {DOMAIN: self.cfg}))
         self.runtime = self.hass.data[DOMAIN]
         await self.drain()

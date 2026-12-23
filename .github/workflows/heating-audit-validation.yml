@@ -74,6 +74,6 @@ jobs:
       - name: Verify the thermostat package independently on HA 2026.12.2
         run: >-
           timeout --signal=ABRT --kill-after=10s 90s
-          python -u -X faulthandler -m unittest discover -s tests -p 'test_thermostat_profile*.py' -v
+          python -u -X faulthandler -m unittest discover -s tests -p 'test_thermostat_profile*.py' -v -f
       - name: Test HA 2026.12.2 with fake devices
         run: python -m unittest discover -s tests -v
