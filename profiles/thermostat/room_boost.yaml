@@ -1,0 +1,182 @@
+# Draft #188. Operator timer only. All room targets are owned by room_targets.yaml.
+# Derived from the three timer actions in heating/control/mode_boost.yaml.
+template:
+  - binary_sensor:
+
+      - name: "thermostat_room_boost"
+        unique_id: thermostat_room_boost
+        device_class: heat
+
+        availability: >-
+          {{ states('input_select.topny_rezim') not in ['unknown','unavailable','']
+             and states('input_boolean.boost_now') not in ['unknown','unavailable','']
+             and states('input_datetime.boost_until') not in ['unknown','unavailable',''] }}
+
+        state: >-
+          {% set mode = states('input_select.topny_rezim') %}
+          {% set mode_boost = (mode == 'Boost') %}
+          {% set btn = is_state('input_boolean.boost_now','on') %}
+          {% set until_raw = states('input_datetime.boost_until') %}
+          {% set until_ok = until_raw not in ['unknown', 'unavailable', ''] %}
+          {% set uts = as_timestamp(states('input_text.boost_until_utc'), default=state_attr('input_datetime.boost_until', 'timestamp') | float(0)) %}
+          {{ mode_boost or btn or (until_ok and now().timestamp() < uts) }}
+
+        attributes:
+          until: "{{ states('input_datetime.boost_until') }}"
+          remaining_min: >-
+            {% set uts = as_timestamp(states('input_text.boost_until_utc'), default=state_attr('input_datetime.boost_until', 'timestamp') | float(0)) %}
+            {% set rem = (uts - now().timestamp()) / 60 %}
+            {{ rem|round(0) if rem > 0 else 0 }}
+
+automation:
+
+  - alias: "Topení: start Boostu (nastav boost_until)"
+    id: thermostat_188_boost_start
+    description: >
+      Start Boostu z režimu nebo tlačítka. Spočítá dobu boostu v minutách
+      a nastaví čas ukončení do input_datetime.boost_until.
+    mode: restart
+
+    trigger:
+      - trigger: state
+        entity_id: input_select.topny_rezim
+        to: "Boost"
+      - trigger: state
+        entity_id: input_boolean.boost_now
+        to: "on"
+
+    condition:
+
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none
+             and trigger.from_state.state not in ['unknown', 'unavailable'] }}
+      - condition: state
+        entity_id: input_boolean.topny_system_enable
+        state: "on"
+
+    action:
+      - variables:
+          minutes_raw: "{{ states('input_number.boost_minutes') | int(60) }}"
+          minutes: >-
+            {% set x = minutes_raw | int(60) %}
+            {% if x < 5 %}5
+            {% elif x > 180 %}180
+            {% else %}{{ x }}
+            {% endif %}
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.boost_until_utc
+        data:
+          value: "{{ (utcnow() + timedelta(minutes=minutes)).isoformat() }}"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.boost_until
+        data:
+          timestamp: "{{ as_timestamp(states('input_text.boost_until_utc')) }}"
+
+  - alias: "Topení: po vypršení Boostu vypnout tlačítko"
+    id: thermostat_188_boost_auto_clear_button
+    description: >
+      Hlídá vypršení času Boostu podle boost_until. Pokud čas vypršel
+      a tlačítko Boost je stále zapnuté, automaticky ho vypne.
+    mode: queued
+
+    trigger:
+      - trigger: time
+        at: input_datetime.boost_until
+      - trigger: time_pattern
+        minutes: "/1"
+
+    condition:
+      - condition: template
+        value_template: >-
+          {% set uts = as_timestamp(states('input_text.boost_until_utc'), default=state_attr('input_datetime.boost_until', 'timestamp') | float(0)) %}
+          {{ (is_state('input_boolean.boost_now','on')
+              or is_state('input_select.topny_rezim','Boost'))
+             and now().timestamp() >= uts }}
+
+    action:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.boost_now
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_select.topny_rezim
+                state: "Boost"
+            sequence:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.topny_rezim
+                data:
+                  option: "Auto"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.boost_until_utc
+        data:
+          value: "{{ utcnow().isoformat() }}"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.boost_until
+        data:
+          datetime: "{{ now().isoformat() }}"
+
+  - id: thermostat_188_boost_cancel
+    alias: "Topení: zrušení Boostu odstraní i časový požadavek"
+    mode: restart
+    trigger:
+      - trigger: state
+        id: button_off
+        entity_id: input_boolean.boost_now
+        from: "on"
+        to: "off"
+      - trigger: state
+        id: system_off
+        entity_id: input_boolean.topny_system_enable
+        to: "off"
+      - trigger: state
+        id: mode_off
+        entity_id: input_select.topny_rezim
+        to: "Off"
+      - trigger: state
+        id: leave_boost
+        entity_id: input_select.topny_rezim
+        from: "Boost"
+    action:
+
+      - &boost_cancel_still_current
+        condition: template
+        value_template: >-
+          {{ is_state('input_boolean.topny_system_enable', 'off')
+             or is_state('input_select.topny_rezim', 'Off')
+             or (trigger.to_state is not none
+                 and states.input_boolean.boost_now.last_changed <= trigger.to_state.last_changed
+                 and states.input_select.topny_rezim.last_changed <= trigger.to_state.last_changed) }}
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.boost_until_utc
+        data:
+          value: "{{ utcnow().isoformat() }}"
+      - *boost_cancel_still_current
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.boost_until
+        data:
+          datetime: "{{ now().isoformat() }}"
+      - *boost_cancel_still_current
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.boost_now
+      - *boost_cancel_still_current
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_select.topny_rezim
+                state: "Boost"
+            sequence:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.topny_rezim
+                data:
+                  option: "Auto"

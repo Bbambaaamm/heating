@@ -1,0 +1,68 @@
+# Draft #188. Resolve only Scheduler switches. Room controls use the current
+# slots directly, never a restored schedule flag or the full switch domain.
+template:
+  - sensor:
+      - name: thermostat_room_windows
+        unique_id: thermostat_room_windows
+        state: "ready"
+        attributes:
+          # Scheduler computes weekdays, dates, midnight and DST. Its switch being
+          # ON means enabled, NOT that a comfort interval is currently active.
+          # Project schedules use one helper and one ON/OFF action per timeslot,
+          # without additional conditions (Scheduler's attributes omit those).
+          active_helpers: >-
+            {% set ns = namespace(active=[]) %}
+            {% set sources = integration_entities('scheduler') | select('match', '^switch[.]') | list %}
+            {% for s in expand(sources) if s.state in ['on', 'triggered'] %}
+              {% set targets = s.attributes.get('entities', []) %}
+              {% set slot = s.attributes.get('current_slot') %}
+              {% set actions = s.attributes.get('actions', []) %}
+              {% if targets is sequence and targets is not string
+                    and targets | count == 1
+                    and targets[0] is string
+                    and targets[0].startswith('input_boolean.')
+                    and targets[0].endswith('_schedule_active')
+                    and slot is integer and slot is not boolean
+                    and actions is sequence and actions is not string
+                    and 0 <= slot < actions | count
+                    and actions[slot] is mapping
+                    and actions[slot].get('service') == 'input_boolean.turn_on' %}
+                {% set ns.active = ns.active + [targets[0]] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.active | unique | sort | list }}
+
+automation:
+  - id: thermostat_188_end_manual_at_window
+    alias: "Termostat – konec ruční volby při změně okna dané místnosti"
+    mode: queued
+    trigger:
+      - platform: state
+        entity_id: sensor.thermostat_room_windows
+        attribute: active_helpers
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none and trigger.to_state is not none
+             and trigger.from_state.state == 'ready' and trigger.to_state.state == 'ready'
+             and trigger.from_state.attributes.get('active_helpers') is not none
+             and trigger.to_state.attributes.get('active_helpers') is not none }}
+    action:
+      - repeat:
+          for_each: [sklep_michal, prizemi_michal, prizemi_chodba_zachod, 1p_jidelna, 1p_kuchyn, 1p_koupelna, 1p_chodba, 2p_mama]
+          sequence:
+            - variables:
+                flag: "{{ 'input_boolean.' ~ repeat.item ~ '_schedule_active' }}"
+                manual: "{{ 'input_boolean.' ~ repeat.item ~ '_manual_override' }}"
+            - if:
+                - condition: template
+                  value_template: >-
+                    {{ (flag in trigger.from_state.attributes.active_helpers)
+                       != (flag in trigger.to_state.attributes.active_helpers)
+                       and is_state(manual, 'on')
+                       and is_state('input_select.' ~ repeat.item ~ '_manual_override_type', 'Do další změny rozvrhu')
+                       and states[manual].last_changed <= trigger.to_state.last_updated }}
+              then:
+                - service: input_boolean.turn_off
+                  target:
+                    entity_id: "{{ manual }}"

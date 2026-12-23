@@ -1,4 +1,4 @@
-"""HA schedule → room target → simulated TRV → isolated thermostat contact.
+"""Historical HA schedule → room target → simulated TRV → isolated thermostat contact.
 
 The scheduler's current slot and the TRV's response to a target are simulated.
 The 21 °C comfort value is synthetic, not a reading or a live setting.
@@ -9,7 +9,7 @@ import asyncio
 import unittest
 
 import test_heating_runtime as runtime
-from thermostat_simulation import install_trvs, load_profile, schedules
+from thermostat_simulation import install_trvs, load_legacy_comparison, schedules
 
 ZONE = "1p_chodba"
 CLIMATE = f"climate.{ZONE}"
@@ -40,7 +40,7 @@ class ThermostatCalendar(unittest.IsolatedAsyncioTestCase):
     async def exercise_window(self, *, dispatch):
         h = self.h
         h.set("input_boolean.heating_central_dispatch_enable", "on" if dispatch else "off")
-        await load_profile(h, extra_rows=schedules(h), dispatch=dispatch)
+        await load_legacy_comparison(h, extra_rows=schedules(h), dispatch=dispatch)
         self.assertEqual(h.hass.states.get(RELAY).state, "off")
         for slot, expected, target in [(1, "on", 21), (2, "off", 15)]:
             # The Scheduler switch stays enabled on both sides of the boundary.

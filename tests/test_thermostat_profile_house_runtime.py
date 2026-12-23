@@ -1,10 +1,9 @@
-"""Integration and counterexamples for #188, using only fake hardware.
+"""Historical mixed-graph counterexamples for #188, using only fake hardware.
 
 Inputs follow the 2026-12-23 local snapshot (comfort, windows and limits).
 19 °C and immediate binary demand are artificial. The previous hallway values
 are a comparison only. Tests named 'exposes' reproduce defects in the current
-combination, not acceptance criteria for deployment. Convert them to regression
-checks when the zone logic changes.
+combination. Preserve these controls to contrast with the clean profile tests.
 """
 import asyncio
 from datetime import timedelta
@@ -13,7 +12,7 @@ import unittest
 from homeassistant.core import Context
 from homeassistant.util import dt as dt_util
 import test_heating_runtime as runtime
-from thermostat_simulation import install_trvs, load_profile, schedules, trv_report
+from thermostat_simulation import install_trvs, load_legacy_comparison, schedules, trv_report
 
 MODE = "input_select.topny_rezim"
 SERVICE = "input_boolean.heating_service_mode"
@@ -27,7 +26,7 @@ COMFORT = dict(zip(runtime.ZONES, [16, 15.5, 29, 26, 22.5, 23, 29, 22], strict=T
 REQUESTS = [f"binary_sensor.{z}_potrebne_teplo" for z in runtime.ZONES]
 
 
-class ThermostatHouse(unittest.IsolatedAsyncioTestCase):
+class ThermostatFixture:
     async def asyncSetUp(self):
         h = self.h = runtime.HeatingRuntimeTests()
         await h.asyncSetUp()
@@ -67,15 +66,6 @@ class ThermostatHouse(unittest.IsolatedAsyncioTestCase):
                   else dt_util.as_utc(dt_util.parse_datetime(data["datetime"])))
         self.set_deadline(moment, call.context)
 
-    async def load(self, *, previous=False, startup=False):
-        if previous:
-            for z, value in HALLS.items():
-                self.h.set(f"input_number.{z}_last_comfort", str(value))
-        # An enabled automation may still have failed to attach one trigger.
-        with self.assertNoLogs("homeassistant", level="ERROR"):
-            await load_profile(self.h, extra_rows=schedules(self.h, full=True), startup=startup)
-        self.assertEqual(len(self.h.hass.states.async_all("automation")), 20)
-
     def state(self, name):
         return self.h.hass.states.get(name).state
 
@@ -88,6 +78,17 @@ class ThermostatHouse(unittest.IsolatedAsyncioTestCase):
             self.h.hass.bus.async_fire(event)
         async with asyncio.timeout(15):
             await self.h.hass.async_block_till_done()
+
+
+class ThermostatHouse(ThermostatFixture, unittest.IsolatedAsyncioTestCase):
+    async def load(self, *, previous=False, startup=False):
+        if previous:
+            for z, value in HALLS.items():
+                self.h.set(f"input_number.{z}_last_comfort", str(value))
+        # An enabled automation may still have failed to attach one trigger.
+        with self.assertNoLogs("homeassistant", level="ERROR"):
+            await load_legacy_comparison(self.h, extra_rows=schedules(self.h, full=True), startup=startup)
+        self.assertEqual(len(self.h.hass.states.async_all("automation")), 20)
 
     async def mode(self, name):
         self.h.set(MODE, name)

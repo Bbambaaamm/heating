@@ -1,4 +1,4 @@
-"""Assemble the candidate graph only in the temporary HA Core test instance."""
+"""Historical comparison only. The standalone draft uses no legacy rows."""
 import asyncio
 from copy import deepcopy
 from functools import partial
@@ -40,7 +40,7 @@ def schedules(h, *, full=False):
     return rows
 
 
-async def load_profile(h, *, extra_rows=(), dispatch=True, startup=False):
+async def load_legacy_comparison(h, *, extra_rows=(), dispatch=True, startup=False):
     rows = deepcopy(runtime.read("profiles/thermostat/room_request.yaml")["automation"])
     h.assertEqual(len(rows), 1)
     if dispatch:
