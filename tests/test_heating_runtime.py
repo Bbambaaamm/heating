@@ -15,10 +15,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+if __package__:
+    from .ha_test_registries import load_test_registries
+else:
+    from ha_test_registries import load_test_registries
+
 from homeassistant.core import Context, CoreState, HomeAssistant, State
-from homeassistant.config_entries import ConfigEntries
 from homeassistant.setup import async_setup_component
-from homeassistant.helpers import condition, trigger, entity_registry, device_registry
+from homeassistant.helpers import condition, trigger
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.script import Script
@@ -189,10 +193,7 @@ class HeatingRuntimeTests(unittest.IsolatedAsyncioTestCase):
                         "Rejected target must have an explicit error stop in its actual HA trace")
 
     async def load_automations(self, automations, *, startup=False):
-        self.hass.config_entries = ConfigEntries(self.hass, {})
-        device_registry.async_setup(self.hass)
-        await device_registry.async_load(self.hass, load_empty=True)
-        await entity_registry.async_load(self.hass, load_empty=True)
+        await load_test_registries(self.hass)
         await trigger.async_setup(self.hass)
         await condition.async_setup(self.hass)
         self.hass.set_state(CoreState.not_running if startup else CoreState.running)
@@ -660,10 +661,7 @@ class HeatingRuntimeTests(unittest.IsolatedAsyncioTestCase):
         async def last_state(entity):
             key = entity.entity_id.split(".")[1]
             return State(entity.entity_id, str(restored[key])) if key in restored else None
-        self.hass.config_entries = ConfigEntries(self.hass, {})
-        device_registry.async_setup(self.hass)
-        await device_registry.async_load(self.hass, load_empty=True)
-        await entity_registry.async_load(self.hass, load_empty=True)
+        await load_test_registries(self.hass)
         with patch("homeassistant.helpers.restore_state.RestoreEntity.async_get_last_state", new=last_state):
             self.assertTrue(await async_setup_component(self.hass, "input_number",
                             read("heating/policy/policy_config.yaml")))
@@ -691,10 +689,7 @@ class HeatingRuntimeTests(unittest.IsolatedAsyncioTestCase):
             self.hass.states.async_remove(f"input_boolean.{key}")
         async def last_state(entity):
             return State(entity.entity_id, "off")
-        self.hass.config_entries = ConfigEntries(self.hass, {})
-        device_registry.async_setup(self.hass)
-        await device_registry.async_load(self.hass, load_empty=True)
-        await entity_registry.async_load(self.hass, load_empty=True)
+        await load_test_registries(self.hass)
         with patch("homeassistant.helpers.restore_state.RestoreEntity.async_get_last_state", new=last_state):
             self.assertTrue(await async_setup_component(self.hass, "input_boolean", {"input_boolean": helpers}))
             await self.hass.async_block_till_done()
@@ -709,10 +704,7 @@ class HeatingRuntimeTests(unittest.IsolatedAsyncioTestCase):
             self.hass.states.async_remove(f"input_number.{key}")
         async def last_state(entity):
             return State(entity.entity_id, str(restored[entity.entity_id.split(".")[1]]))
-        self.hass.config_entries = ConfigEntries(self.hass, {})
-        device_registry.async_setup(self.hass)
-        await device_registry.async_load(self.hass, load_empty=True)
-        await entity_registry.async_load(self.hass, load_empty=True)
+        await load_test_registries(self.hass)
         with patch("homeassistant.helpers.restore_state.RestoreEntity.async_get_last_state", new=last_state):
             self.assertTrue(await async_setup_component(self.hass, "input_number", {"input_number": helpers}))
             await self.hass.async_block_till_done()

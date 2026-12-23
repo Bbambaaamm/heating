@@ -1,0 +1,60 @@
+# OFFLINE FIXTURE ONLY. Not loaded by production configuration.
+# Emits diagnostic intent, never calls a relay or changes a boiler/TRV.
+# Existing safety authorization and all current production owners remain unchanged.
+- id: thermostat_single_owner_intent_shadow
+  alias: Thermostat single owner intent shadow
+  initial_state: false
+  mode: restart
+  triggers:
+    - trigger: state
+      entity_id:
+        - binary_sensor.sklep_michal_potrebne_teplo
+        - binary_sensor.prizemi_michal_potrebne_teplo
+        - binary_sensor.prizemi_chodba_zachod_potrebne_teplo
+        - binary_sensor.1p_jidelna_potrebne_teplo
+        - binary_sensor.1p_kuchyn_potrebne_teplo
+        - binary_sensor.1p_koupelna_potrebne_teplo
+        - binary_sensor.1p_chodba_potrebne_teplo
+        - binary_sensor.2p_mama_potrebne_teplo
+      to: null
+    - trigger: homeassistant
+      event: start
+    - trigger: event
+      event_type: automation_reloaded
+  actions:
+    - choose:
+        - conditions:
+            - condition: or
+              conditions:
+                - condition: state
+                  entity_id: binary_sensor.sklep_michal_potrebne_teplo
+                  state: "on"
+                - condition: state
+                  entity_id: binary_sensor.prizemi_michal_potrebne_teplo
+                  state: "on"
+                - condition: state
+                  entity_id: binary_sensor.prizemi_chodba_zachod_potrebne_teplo
+                  state: "on"
+                - condition: state
+                  entity_id: binary_sensor.1p_jidelna_potrebne_teplo
+                  state: "on"
+                - condition: state
+                  entity_id: binary_sensor.1p_kuchyn_potrebne_teplo
+                  state: "on"
+                - condition: state
+                  entity_id: binary_sensor.1p_koupelna_potrebne_teplo
+                  state: "on"
+                - condition: state
+                  entity_id: binary_sensor.1p_chodba_potrebne_teplo
+                  state: "on"
+                - condition: state
+                  entity_id: binary_sensor.2p_mama_potrebne_teplo
+                  state: "on"
+          sequence:
+            - event: thermostat_shadow_room_request
+              event_data:
+                demand: "on"
+      default:
+        - event: thermostat_shadow_room_request
+          event_data:
+            demand: "off"
