@@ -15,6 +15,14 @@
 - Incident 2026-10-13: relé prostorového vytápění i `boiler_wwactivated` OFF, přesto `wwcharging` a `ww3wayvalve` ON; hořák krátce ON okolo 03:59:35 a 04:02:25; fault 2964 v 03:59:55 a 04:02:45. Závěr je **nevysvětlený režim kotle / EMS**, nikoli legitimní ohřev TUV. Příčina není potvrzena.
 - Starší texty označující tyto události jako „při TUV“, „po TUV“ nebo „TUV okruh“ popisují nejvýše **EMS indikaci**, nikoli ověřenou fyzickou přípravu teplé vody.
 
+## Termostat podle rozhodnutí vlastníka z 23. 12. 2026 (#188)
+
+- Pro nový profil vytápění je jediným zdrojem potřeby tepla osm příznaků `binary_sensor.<zóna>_potrebne_teplo`. Stačí jedno výslovné `on`. Chybějící, nedostupná nebo neznámá hlavice nepřidává požadavek a neblokuje ostatní. Bez jediného `on` se požadavek ruší. Po návratu spojení se čtou aktuální stavy.
+- Při povoleném topení v Auto, Eco nebo Boost a mimo servis ovládá běžný termostat výhradně `switch.kotel_rele_spinac`. Jedna automatizace vyhodnocuje obě hrany. Hlavní ruční vypnutí, režim Off a servis mají přednost. Zachovat uživatelské cíle, rozvrhy a ruční volby.
+- Žádný údaj kotle včetně dostupnosti EMS, kódů 2964–2967, teplot, hořáku, čerpadla a příznaků TUV či ventilu nesmí měnit povel, vyvolávat nové vyhodnocení, zdržovat jej nebo měnit jeho vstupy. Stejně to platí pro restart, znovunačtení, obnovu, nepřímé zápisy do cílů, hlavního povolení, režimů a služby na pozadí. Diagnostika je jen ke čtení. Žádné automatické nastavení chodby na 29 °C.
+- Vlastník potvrdil, že technik zkontroloval zapojení relé i hydraulické podmínky a schválil čistě termostatické řízení. Tato informace nenahrazuje ověření konkrétního programu. Zachovat fyzické bezpečnostní obvody, interní regulaci Bosch a zákaz zápisů do EMS.
+- Pro nový profil má toto zadání přednost před historickými vazbami na EMS, V4, počet zón a průměr PI. Níže popsané podmínky V4 platí pro dosavadní instalaci a její regresní testy. Nový profil se připravuje mimo automaticky načítanou konfiguraci. Souběžné spuštění s V4 je nepřípustné. Samotné přidání profilu do Gitu ani jeho otestování nesmí aktivovat změnu v HA.
+
 ## Bezpečnost a změnové řízení
 
 - **Potvrzená politika uživatele: jedna aktivní žádající zóna smí být legitimním požadavkem na topení.** Start a nezávislý OFF guard musí respektovat stejný efektivní helper počtu zón; při hodnotě 1 nesmí druhý vlastník skrytě vynucovat 2. Zachovat ostatní aktuální kontroly poruchy, EMS, teploty a obnovy. Počet zón není důkaz fyzického průtoku. Změnu obou stran ověřovat společným runtime testem proti root zdrojům, ne pouze samostatnými historickými kandidátními fixtures.

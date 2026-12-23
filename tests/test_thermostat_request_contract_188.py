@@ -23,8 +23,7 @@ class NativeThermostatContract188(unittest.TestCase):
     def test_all_6561_combinations(self):
         for states in itertools.product(Request, repeat=8):
             sample = {z: RoomReport(s, NOW, True) for z, s in zip(ZONES, states)}
-            expected = (Request.ON if Request.ON in states else
-                        Request.UNKNOWN if Request.UNKNOWN in states else Request.OFF)
+            expected = (Request.ON if Request.ON in states else Request.OFF)
             self.assertIs(check(sample).room_request, expected)
 
     def test_last_request_ends_at_schedule_boundary(self):
@@ -36,14 +35,14 @@ class NativeThermostatContract188(unittest.TestCase):
 
     def test_communication_loss_and_recovery(self):
         # Recorded pattern: demand ON, shared outage, restored demand.
-        # Missing reports cannot masquerade as an ended schedule.
+        # Demand drops on loss. Quality still distinguishes loss from normal OFF.
         sample = reports(Request.ON)
         self.assertIs(check(sample, relay=Request.ON).room_request, Request.ON)
         lost = check({}, relay=Request.UNKNOWN, safety=Request.UNKNOWN)
-        self.assertIs(lost.room_request, Request.UNKNOWN)
+        self.assertIs(lost.room_request, Request.OFF)
         self.assertEqual(len(lost.unknown_rooms), 8)
         self.assertFalse(lost.deployment_allowed)
-        self.assertIs(check(sample, now=NOW+94).room_request, Request.UNKNOWN)
+        self.assertIs(check(sample, now=NOW+94).room_request, Request.OFF)
         fresh = reports(Request.ON, at=NOW+94)
         self.assertIs(check(fresh, now=NOW+94).room_request, Request.ON)
 
@@ -51,7 +50,7 @@ class NativeThermostatContract188(unittest.TestCase):
         sample = reports()
         sample[ZONES[0]] = RoomReport(Request.ON, NOW, False)
         result = check(sample)
-        self.assertIs(result.room_request, Request.UNKNOWN)
+        self.assertIs(result.room_request, Request.OFF)
         self.assertEqual(result.requesting_rooms, ())
         self.assertIn(ZONES[0], result.unknown_rooms)
 
@@ -63,7 +62,7 @@ class NativeThermostatContract188(unittest.TestCase):
         self.assertIs(result.room_request, Request.ON)
         self.assertEqual(result.requesting_rooms, (ZONES[1],))
 
-    def test_stale_future_missing_invalid_are_unknown(self):
+    def test_invalid_reports_keep_missing_evidence_and_contribute_no_demand(self):
         for bad in (None, RoomReport(Request.ON, NOW-AGE-1, True),
                     RoomReport(Request.ON, NOW+1, True),
                     RoomReport(Request.ON, float("nan"), True),
@@ -72,16 +71,17 @@ class NativeThermostatContract188(unittest.TestCase):
             with self.subTest(bad=bad):
                 sample = reports()
                 sample[ZONES[0]] = bad
-                self.assertIs(check(sample).room_request, Request.UNKNOWN)
+                self.assertIs(check(sample).room_request, Request.OFF)
+                self.assertIn(ZONES[0], check(sample).unknown_rooms)
 
     def test_boundary_and_expired_off(self):
         self.assertIs(check(reports(at=NOW-AGE)).room_request, Request.OFF)
-        self.assertIs(check(reports(at=NOW-AGE-1)).room_request, Request.UNKNOWN)
+        self.assertIs(check(reports(at=NOW-AGE-1)).room_request, Request.OFF)
 
     def test_missing_room_and_unexpected_room(self):
         sample = reports()
         del sample[ZONES[0]]
-        self.assertIs(check(sample).room_request, Request.UNKNOWN)
+        self.assertIs(check(sample).room_request, Request.OFF)
         with self.assertRaises(ValueError):
             check({"not-a-zone": RoomReport(Request.ON, NOW, True)})
 

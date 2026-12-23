@@ -37,6 +37,34 @@ def normalize(cfg):
     return result
 
 
+# Read back from HA after the 2026-12-23 notification fix (d05701539f79077c).
+VALVE_NOTIFICATION_MESSAGE = """{%- set count = states('sensor.heating_valves_unhealthy_count') | int(0) -%}
+{%- set data = state_attr('sensor.heating_valves_unhealthy_count', 'unhealthy_entities') -%}
+{%- set bad = data if data is sequence and data is not string and data is not mapping else [] -%}
+{%- set labels = namespace(names=[]) -%}
+{%- for item in bad -%}
+  {%- if item is mapping -%}
+    {%- set name = item.get('zone') or item.get('climate_entity') or item.get('alive_entity') -%}
+  {%- elif item is string -%}
+    {%- set name = item -%}
+  {%- else -%}
+    {%- set name = none -%}
+  {%- endif -%}
+  {%- if name is string and name | trim and name not in labels.names -%}
+    {%- set labels.names = labels.names + [name] -%}
+  {%- endif -%}
+{%- endfor -%}
+{% if count > 0 -%}
+Počet hlavic bez potvrzené dostupnosti je {{ count }}.
+{% if labels.names -%}
+Kontrola se týká těchto zón – {{ labels.names | join(', ') }}.
+{% endif -%}
+Home Assistant kontroluje platnost stavu hlavice a stáří zápisu s limitem 180 minut. Výpadek spojení ověř v ZHA.
+{%- else -%}
+Kontrola aktuálně nehlásí problém s dostupností hlavic.
+{%- endif %}"""
+
+
 FLOW_BUSY_EMERGENCY_GUARD = "{{ not ((trigger.id | default('')) in ['reconcile', 'paths_confirmed', 'cooled'] and is_state('input_select.heating_flow_state_v4', 'EMERGENCY_COOLING') and (this.attributes.current | default(0) | int(0)) > 0) }}"
 
 
@@ -106,6 +134,11 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
                 actual = deepcopy(self.by_id[snapshot["id"]])
                 actual = deepcopy(actual)
                 expected = deepcopy(snapshot["config"])
+                if snapshot["id"] == "heating_watchdog_clean_notification":
+                    # Only the message changed. Keep the original API snapshot intact.
+                    actions = normalize(expected)["action"]
+                    self.assertEqual(actions[0]["action"], "persistent_notification.create")
+                    actions[0]["data"]["message"] = VALVE_NOTIFICATION_MESSAGE
                 if snapshot['id'] in {'heating_hydraulic_support_guard', 'heating_hydraulic_support_start'}:
                     # Import the already deployed logic; preserve immutable October snapshots.
                     live = json.loads((ROOT / 'docs/live-config-before-quality-2026-11-28.json').read_text())

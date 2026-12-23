@@ -41,6 +41,17 @@ class Evidence:
     deployment_allowed: bool = False
 
 
+def native_room_request(states: Mapping[str, str]) -> Request:
+    """Binary demand from the eight heat-needed flags. No actuator I/O.
+
+    Use a current snapshot. Missing, unknown and unavailable flags cannot
+    request heat. Neither past requests nor boiler readings are inputs.
+    """
+    if set(states) - ZONE_IDS:
+        raise ValueError("unexpected room identifiers")
+    return Request.ON if any(states.get(z) == "on" for z in ZONE_IDS) else Request.OFF
+
+
 def _finite_number(value: object) -> bool:
     try:
         return type(value) in (int, float) and isfinite(value)
@@ -59,8 +70,8 @@ def evaluate(
     """Evaluate the OR of eight normal room-demand reports.
 
     One fresh, verified ON is sufficient for logical demand even if another
-    room is unknown. OFF requires eight valid explicit OFF reports. Missing,
-    stale, future, substituted or unverified reports are UNKNOWN, not OFF.
+    room is unknown. A room without a valid request contributes no demand.
+    Unknown room evidence stays visible separately in unknown_rooms.
     The replay age budget is supplied by the caller; not an OEM setting.
     Relay, safety and physical operation remain independent.
     """
@@ -88,6 +99,6 @@ def evaluate(
         elif report.request is Request.ON:
             requesting.append(zone)
 
-    request = Request.ON if requesting else Request.UNKNOWN if unknown else Request.OFF
+    request = native_room_request({z: "on" for z in requesting})
     return Evidence(request, tuple(requesting), tuple(unknown),
                     reported_relay, reported_safety_authorization)

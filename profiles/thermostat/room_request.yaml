@@ -1,0 +1,84 @@
+# Standalone HA package for the reviewed thermostat profile, outside the
+# auto-loaded heating/ tree. Do not run in parallel with legacy relay writers.
+# Mode, service and enable must be independent of boiler telemetry.
+automation:
+  - id: heating_thermostat_room_request_188
+    alias: "Topení – termostat podle osmi hlavic"
+    description: >-
+      V povoleném režimu mimo servis žádá teplo každá hlavice ve stavu on.
+      Neznámé nebo nedostupné hlavice nepřidávají požadavek.
+      Po návratu relé se vyhodnotí současný stav všech místností.
+    mode: queued
+    max: 32
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.sklep_michal_potrebne_teplo
+          - binary_sensor.prizemi_michal_potrebne_teplo
+          - binary_sensor.prizemi_chodba_zachod_potrebne_teplo
+          - binary_sensor.1p_jidelna_potrebne_teplo
+          - binary_sensor.1p_kuchyn_potrebne_teplo
+          - binary_sensor.1p_koupelna_potrebne_teplo
+          - binary_sensor.1p_chodba_potrebne_teplo
+          - binary_sensor.2p_mama_potrebne_teplo
+          - input_select.topny_rezim
+          - input_boolean.topny_system_enable
+          - input_boolean.heating_service_mode
+          - switch.kotel_rele_spinac
+        to: null
+      - platform: homeassistant
+        event: start
+      - platform: event
+        event_type: automation_reloaded
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_select.topny_rezim
+                state: ["Auto", "Eco", "Boost"]
+              - condition: state
+                entity_id: input_boolean.topny_system_enable
+                state: "on"
+              - condition: state
+                entity_id: input_boolean.heating_service_mode
+                state: "off"
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity_id: binary_sensor.sklep_michal_potrebne_teplo
+                    state: "on"
+                  - condition: state
+                    entity_id: binary_sensor.prizemi_michal_potrebne_teplo
+                    state: "on"
+                  - condition: state
+                    entity_id: binary_sensor.prizemi_chodba_zachod_potrebne_teplo
+                    state: "on"
+                  - condition: state
+                    entity_id: binary_sensor.1p_jidelna_potrebne_teplo
+                    state: "on"
+                  - condition: state
+                    entity_id: binary_sensor.1p_kuchyn_potrebne_teplo
+                    state: "on"
+                  - condition: state
+                    entity_id: binary_sensor.1p_koupelna_potrebne_teplo
+                    state: "on"
+                  - condition: state
+                    entity_id: binary_sensor.1p_chodba_potrebne_teplo
+                    state: "on"
+                  - condition: state
+                    entity_id: binary_sensor.2p_mama_potrebne_teplo
+                    state: "on"
+            sequence:
+              - condition: state
+                entity_id: switch.kotel_rele_spinac
+                state: "off"
+              - service: switch.turn_on
+                target:
+                  entity_id: switch.kotel_rele_spinac
+        default:
+          - condition: state
+            entity_id: switch.kotel_rele_spinac
+            state: "on"
+          - service: switch.turn_off
+            target:
+              entity_id: switch.kotel_rele_spinac
