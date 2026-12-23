@@ -1,4 +1,4 @@
-# Home Assistant UI automations (canonical source for these 41 IDs).
+# Home Assistant UI automations (canonical source for the IDs listed below).
 # Flow V4 is the sole ACTIVE emergency controller. Legacy controllers have initial_state: false.
 # Do not enable package kotel_turn_on_by_policy while V4 runs; keep the TUV interlock single-owner.
 - id: '1763973069444'
@@ -129,16 +129,6 @@
       manual_override_boolean: input_boolean.prizemi_chodba_zachod_manual_override
       manual_override_timer: timer.prizemi_chodba_zachod_manual_override
       manual_override_type: input_select.prizemi_chodba_zachod_manual_override_type
-- id: '1764976713111'
-  alias: Externí sensor - 1.P - Jídelna
-  description: ''
-  use_blueprint:
-    path: heating/danfoss_external_sensor.yaml
-    input:
-      zone_name: 1. patro - Jídelna
-      source_temp_sensor: sensor.tz3000_jidelna_teplota
-      danfoss_external_temp_number: number.1p_jidelna_senzor_externi_teploty
-      danfoss_prefer_external_switch: switch.1p_jidelna_uprednostnit_externi_teplotni_senzor
 - id: '1764976820265'
   alias: Externí sensor - Sklep - Michal
   description: ''

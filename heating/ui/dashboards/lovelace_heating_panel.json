@@ -6388,9 +6388,6 @@
                           "entity": "sensor.danfoss_etrv0103_lqi_3"
                         },
                         {
-                          "entity": "sensor.tz3000_mxzo5rhf_ts0201_lqi"
-                        },
-                        {
                           "entity": "sensor.danfoss_etrv0103_lqi_5"
                         }
                       ],
@@ -9807,7 +9804,7 @@
             },
             {
               "type": "markdown",
-              "content": "### Dopad a další krok\n{% if not has_value('sensor.tz3000_jidelna_teplota') %}**Jídelna:** externí měření není dostupné. Zkontroluj baterie a kontakty čidla a poté dostupnost v Zigbee. Přehled používá teplotu hlavice.\n\n{% endif %}{% if state_attr('sensor.1p_chodba_stav_adaptacniho_behu','Valve_characteristic_found') != true %}**Chodba:** ověř pevné usazení hlavice a případný kód na jejím displeji. Adaptace není potvrzená; spuštění adaptace je samostatný servisní zásah.\n\n{% endif %}**Úseky hoření (včetně rozběhnutého):** {{ states('sensor.kotel_start_count_1h') if is_number(states('sensor.kotel_start_count_1h')) else 'neověřeno' }} za poslední hodinu / {{ states('sensor.kotel_start_count_24h') if is_number(states('sensor.kotel_start_count_24h')) else 'neověřeno' }} za posledních 24 hodin. [Prohlédnout průběh →](/heating-panel/grafy)",
+              "content": "### Dopad a další krok\n{% if state_attr('sensor.1p_chodba_stav_adaptacniho_behu','Valve_characteristic_found') != true %}**Chodba:** ověř pevné usazení hlavice a případný kód na jejím displeji. Adaptace není potvrzená; spuštění adaptace je samostatný servisní zásah.\n\n{% endif %}**Úseky hoření (včetně rozběhnutého):** {{ states('sensor.kotel_start_count_1h') if is_number(states('sensor.kotel_start_count_1h')) else 'neověřeno' }} za poslední hodinu / {{ states('sensor.kotel_start_count_24h') if is_number(states('sensor.kotel_start_count_24h')) else 'neověřeno' }} za posledních 24 hodin. [Prohlédnout průběh →](/heating-panel/grafy)",
               "grid_options": {
                 "columns": 12,
                 "rows": "auto"
@@ -9818,7 +9815,7 @@
             },
             {
               "type": "markdown",
-              "content": "## Zdroje teplot\n**Sklep · Michal:** externí teploměr Xiaomi {{ states('sensor.mi_air_purifier_2h_teplota') ~ ' °C' if is_number(states('sensor.mi_air_purifier_2h_teplota')) else 'je nedostupný' }}. Hlavice {{ state_attr('climate.sklep_michal','current_temperature') if is_number(state_attr('climate.sklep_michal','current_temperature')) else '—' }} °C.\n\n**Jídelna:** {% if has_value('sensor.tz3000_jidelna_teplota') %}externí čidlo je dostupné.{% else %}externí čidlo není dostupné.{% endif %} Přehled ukazuje teplotu hlášenou hlavicí.\n\n<small>V přehledu je pro sklep zvolen stejný pokojový teploměr jako na stránce rozvrhů. Ostatní místnosti zobrazují teplotu hlavice. Zdroj zobrazené teploty sám nepotvrzuje, který vstup právě používá regulace.</small>",
+              "content": "## Zdroje teplot\n**Sklep · Michal:** externí teploměr Xiaomi {{ states('sensor.mi_air_purifier_2h_teplota') ~ ' °C' if is_number(states('sensor.mi_air_purifier_2h_teplota')) else 'je nedostupný' }}. Hlavice {{ state_attr('climate.sklep_michal','current_temperature') if is_number(state_attr('climate.sklep_michal','current_temperature')) else '—' }} °C.\n\n**Jídelna** · Teplotu měří hlavice. Aktuálně {{ (state_attr('climate.1p_jidelna', 'current_temperature') | string | replace('.', ',') ~ ' °C') if is_number(state_attr('climate.1p_jidelna', 'current_temperature')) else 'bez údaje' }}.\n\n<small>V přehledu je pro sklep zvolen stejný pokojový teploměr jako na stránce rozvrhů. Ostatní místnosti zobrazují teplotu hlavice. Zdroj zobrazené teploty sám nepotvrzuje, který vstup právě používá regulace.</small>",
               "grid_options": {
                 "columns": "full",
                 "rows": "auto"
@@ -9829,7 +9826,7 @@
               "entity_id": [
                 "climate.sklep_michal",
                 "sensor.mi_air_purifier_2h_teplota",
-                "sensor.tz3000_jidelna_teplota"
+                "climate.1p_jidelna"
               ]
             },
             {

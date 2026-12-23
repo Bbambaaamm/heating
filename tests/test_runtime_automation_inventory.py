@@ -94,15 +94,17 @@ class HeatingRuntimeSyncTests(unittest.TestCase):
         for path in sorted((ROOT / "docs").glob("runtime-automations-20261009-part*.json")):
             cls.snapshots.extend(json.loads(path.read_text(encoding="utf-8"))["objects"])
 
-    def test_all_48_runtime_automation_ids_unique(self):
-        self.assertEqual(len(self.automations), 48)
-        self.assertEqual(len(self.by_id), 48)
+    def test_runtime_automation_ids_unique(self):
+        self.assertEqual(len(self.automations), 47)
+        self.assertEqual(len(self.by_id), 47)
         self.assertEqual(len(self.snapshots), 28)
         self.assertEqual(len({s["id"] for s in self.snapshots}), 28)
         # Preserve the historical snapshot; only blueprint sources and the new
         # shared presence source and independently tested guard are outside it.
         blueprints = {str(a["id"]) for a in self.automations if "use_blueprint" in a}
-        self.assertEqual(len(blueprints), 10)
+        self.assertEqual(len(blueprints), 9)
+        self.assertNotIn("1764976713111", self.by_id)
+        self.assertIn("1764976820265", blueprints)
         self.assertEqual(
             set(self.by_id).difference(s["id"] for s in self.snapshots),
             blueprints | {"1771525903912", "heating_v4_relay_lockout_guard", "predictive_heating_shadow_recalc",
