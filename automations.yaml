@@ -6478,3 +6478,67 @@
         - action: input_boolean.turn_off
           data:
             entity_id: '{{ ready_helper }}'
+
+- id: heating_v4_capture_path_confirmation
+  alias: Topení V4 – nezávislé zachycení potvrzení hlavic
+  description: >-
+    Zachytí potvrzení hlavic i během blokujícího Zigbee povelu ve V4.
+    Platí pouze čerstvý důkaz pro právě probíhající epochu nouzového chlazení;
+    kroky motorů nejsou měřením hydraulického průtoku. Nemění stav V4 ani relé.
+  initial_state: true
+  mode: single
+  trigger:
+    - trigger: state
+      entity_id: binary_sensor.heating_flow_relief_confirmed
+      to: "on"
+    - trigger: time_pattern
+      seconds: "/15"
+  condition:
+    - condition: state
+      entity_id: input_select.heating_flow_state_v4
+      state: EMERGENCY_COOLING
+    - condition: state
+      entity_id: input_boolean.heating_flow_relief_mode
+      state: "on"
+    - condition: state
+      entity_id: input_boolean.heating_fault_recovery_pending
+      state: "on"
+    - condition: state
+      entity_id: switch.kotel_rele_spinac
+      state: "off"
+    - condition: state
+      entity_id: input_boolean.heating_flow_paths_verified_v4
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.heating_flow_relief_confirmed
+      state: "on"
+    - condition: template
+      value_template: >-
+        {% set started = state_attr('input_datetime.heating_flow_relief_started_at', 'timestamp') | float(0) %}
+        {% set raw = states('input_text.heating_flow_relief_state_v1') %}
+        {% set snapshot = raw[3:] | from_json([]) if raw.startswith('v3:') else [] %}
+        {% set zones = ['sklep_michal', 'prizemi_michal', 'prizemi_chodba_zachod', '1p_jidelna',
+                        '1p_kuchyn', '1p_koupelna', '1p_chodba', '2p_mama'] %}
+        {% set ns = namespace(count=0) %}
+        {% if started > 0 and started <= as_timestamp(now()) and snapshot is sequence
+              and snapshot is not string and snapshot | length == 3
+              and is_number(snapshot[0]) and snapshot[0] | float(0) == started
+              and snapshot[2] is sequence and snapshot[2] is not string and snapshot[2] | length == 8 %}
+          {% for zone in zones %}
+            {% set motor = 'sensor.' ~ zone ~ '_pocet_kroku_motoru' %}
+            {% set climate = 'climate.' ~ zone %}
+            {% set baseline = snapshot[2][loop.index0] %}
+            {% if is_state(climate, 'heat') and is_number(state_attr(climate, 'temperature'))
+                  and state_attr(climate, 'temperature') | float(0) >= 28.9
+                  and is_number(baseline) and baseline | float(0) >= 0
+                  and is_number(states(motor)) and states(motor) | float(0) > baseline | float(0)
+                  and as_timestamp(states[motor].last_updated, 0) >= started %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.count >= 2 }}
+  action:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.heating_flow_paths_verified_v4
