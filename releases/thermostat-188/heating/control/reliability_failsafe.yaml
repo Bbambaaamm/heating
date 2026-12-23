@@ -1,0 +1,167 @@
+# =====================================================================
+# Soubor   : heating/control/reliability_failsafe.yaml
+# Modul    : Topení – řízení
+# Účel     : Řídicí automatizace topného systému (režimy, watchdog, fail-safe, kotel)
+# Autor    : Michal
+# Poslední úprava : 2026-04-10
+# Poznámka : YAML syntaxe podle HA 2024.10 (trigger / condition / action)
+# =====================================================================
+
+template:
+  - binary_sensor:
+      - name: "heating_helpers_all_available"
+        unique_id: heating_helpers_all_available
+        device_class: connectivity
+        state: >-
+          {% set required = [
+            'input_select.topny_rezim',
+            'input_boolean.topny_system_enable',
+            'input_number.eco_temp_default',
+            'input_number.boost_minutes',
+            'input_datetime.boost_until'
+          ] %}
+          {{ required
+             | map('states')
+             | select('in', ['unknown', 'unavailable', ''])
+             | list
+             | count == 0 }}
+
+      - name: "heating_core_entities_available"
+        unique_id: heating_core_entities_available
+        device_class: connectivity
+        state: >-
+          {{ is_state('binary_sensor.heating_valves_all_healthy', 'on')
+             and states('switch.kotel_rele_spinac') not in ['unknown', 'unavailable', ''] }}
+        attributes:
+          valves_unhealthy_count: "{{ states('sensor.heating_valves_unhealthy_count') | int(0) }}"
+          valves_unhealthy_entities: "{{ state_attr('sensor.heating_valves_unhealthy_count', 'unhealthy_entities') | default([], true) }}"
+
+      - name: "heating_core_automations_healthy"
+        unique_id: heating_core_automations_healthy
+        device_class: connectivity
+        state: >-
+          {% set required_ids = ['thermostat_188_boost_start', 'thermostat_188_boost_auto_clear_button', 'thermostat_188_boost_cancel', 'heating_thermostat_room_request_188', 'thermostat_188_end_manual_at_window', 'thermostat_188_room_targets', 'thermostat_188_manual_room_edit'] %}
+          {% set healthy_ids = states.automation
+             | selectattr('attributes.id', 'defined')
+             | selectattr('state', 'eq', 'on')
+             | map(attribute='attributes.id')
+             | list %}
+          {{ required_ids | reject('in', healthy_ids) | list | count == 0 }}
+        attributes:
+          missing_ids: >-
+            {% set required_ids = ['thermostat_188_boost_start', 'thermostat_188_boost_auto_clear_button', 'thermostat_188_boost_cancel', 'heating_thermostat_room_request_188', 'thermostat_188_end_manual_at_window', 'thermostat_188_room_targets', 'thermostat_188_manual_room_edit'] %}
+            {% set healthy_ids = states.automation
+               | selectattr('attributes.id', 'defined')
+               | selectattr('state', 'eq', 'on')
+               | map(attribute='attributes.id')
+               | list %}
+            {{ required_ids | reject('in', healthy_ids) | list }}
+
+automation:
+  - id: heating_failsafe_helpers_unavailable_warning
+    alias: "Topení Fail-safe – helpery nedostupné (warning fáze)"
+    mode: single
+    trigger:
+      - trigger: state
+        entity_id: binary_sensor.heating_helpers_all_available
+        to: "off"
+        for: "00:00:45"
+    action:
+      - condition: state
+        entity_id: input_boolean.topny_system_enable
+        state: "on"
+      - action: persistent_notification.create
+        data:
+          notification_id: heating_helpers_unavailable_warning
+          title: "Topení fail-safe (warning)"
+          message: >-
+            ⚠️ Klíčové helpery jsou krátkodobě nedostupné.
+            Zatím bez zásahu do režimu; čeká se na stabilizaci.
+      - action: logbook.log
+        data:
+          name: "Topení Fail-safe"
+          message: "Helpery krátkodobě nedostupné. Warning fáze bez zásahu do režimu."
+          entity_id: binary_sensor.heating_helpers_all_available
+
+  - id: heating_failsafe_entities_unavailable
+    alias: "Topení Fail-safe – klíčové entity nedostupné"
+    mode: single
+    trigger:
+      - trigger: state
+        entity_id: binary_sensor.heating_core_entities_available
+        to: "off"
+        for: "00:05:00"
+    action:
+      - variables:
+          count: "{{ states('sensor.heating_valves_unhealthy_count') | int(0) }}"
+          items: "{{ state_attr('sensor.heating_valves_unhealthy_count', 'unhealthy_entities') | default([], true) }}"
+      - action: logbook.log
+        data:
+          name: "Topení Fail-safe"
+          message: "Klíčové entity/hlavice unhealthy >5 min (bez zásahu do režimu). count={{ count }}, detail={{ items }}"
+          entity_id: sensor.heating_valves_unhealthy_count
+      - action: persistent_notification.create
+        data:
+          title: "Topení fail-safe"
+          message: >-
+            ⚠️ Klíčové entity nebo hlavice jsou unhealthy >5 min.
+            Žádný zásah do režimu/kotle (pouze diagnostika).
+            Unhealthy count: {{ count }}.
+            Detail: {{ items }}
+
+  - id: heating_watchdog_core_automations
+    alias: "Heating Watchdog – zdraví klíčových automací"
+    mode: single
+    trigger:
+      - trigger: time_pattern
+        id: periodic_check
+        minutes: "/15"
+      - trigger: state
+        id: unhealthy_5m
+        entity_id: binary_sensor.heating_core_automations_healthy
+        to: "off"
+        for: "00:05:00"
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.heating_core_automations_healthy
+                state: "off"
+            sequence:
+              - action: logbook.log
+                data:
+                  name: "Heating Watchdog"
+                  message: "Některé klíčové automace jsou vypnuté nebo nefunkční."
+                  entity_id: input_select.topny_rezim
+              - action: persistent_notification.create
+                data:
+                  notification_id: heating_watchdog_core_automations_unhealthy
+                  title: "Heating Watchdog"
+                  message: >-
+                    {% set missing_ids = state_attr('binary_sensor.heating_core_automations_healthy', 'missing_ids') | default([], true) %}
+                    ⚠️ Klíčové automace nejsou healthy.
+                    {% if missing_ids | count > 0 %}
+                    Chybějící/vypnuté automation.id: {{ missing_ids | join(', ') }}.
+                    {% else %}
+                    Zkontrolujte automation.*.
+                    {% endif %}
+        default:
+          - action: persistent_notification.dismiss
+            data:
+              notification_id: heating_watchdog_core_automations_unhealthy
+
+  - id: heating_failsafe_helpers_recovered
+    alias: "Topení Fail-safe – helpery obnoveny"
+    mode: single
+    trigger:
+      - trigger: state
+        entity_id: binary_sensor.heating_helpers_all_available
+        to: "on"
+        for: "00:01:00"
+    action:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: heating_helpers_unavailable_warning
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: heating_helpers_unavailable_eco
