@@ -7,9 +7,11 @@ combination, not acceptance criteria for deployment. Convert them to regression
 checks when the zone logic changes.
 """
 import asyncio
+from datetime import timedelta
 import unittest
 
 from homeassistant.core import Context
+from homeassistant.util import dt as dt_util
 import test_heating_runtime as runtime
 from thermostat_simulation import install_trvs, load_profile, schedules, trv_report
 
@@ -30,6 +32,8 @@ class ThermostatHouse(unittest.IsolatedAsyncioTestCase):
         h = self.h = runtime.HeatingRuntimeTests()
         await h.asyncSetUp()
         self.addAsyncCleanup(h.asyncTearDown)
+        self.set_deadline(dt_util.as_utc(dt_util.now() - timedelta(days=1)))
+        h.hass.services.async_register("input_datetime", "set_datetime", self.datetime_service)
         h.set(MODE, "Eco")
         h.set(SERVICE, "off")
         h.set(RELAY, "off")
@@ -48,11 +52,28 @@ class ThermostatHouse(unittest.IsolatedAsyncioTestCase):
         h.set(WINDOWS, "ready", active_helpers=active)
         install_trvs(h)
 
+    def set_deadline(self, moment, context=None):
+        local = dt_util.as_local(moment).replace(microsecond=0)
+        attrs = {key: getattr(local, key) for key in ("year", "month", "day", "hour", "minute", "second")}
+        attrs.update(has_date=True, has_time=True, timestamp=local.timestamp())
+        self.h.hass.states.async_set("input_datetime.boost_until",
+                                    local.strftime("%Y-%m-%d %H:%M:%S"), attrs, context=context)
+
+    async def datetime_service(self, call):
+        data = dict(call.data)
+        self.h.calls.append((call.domain, call.service, data))
+        self.assertIn(data["entity_id"], ("input_datetime.boost_until", ["input_datetime.boost_until"]))
+        moment = (dt_util.utc_from_timestamp(data["timestamp"]) if "timestamp" in data
+                  else dt_util.as_utc(dt_util.parse_datetime(data["datetime"])))
+        self.set_deadline(moment, call.context)
+
     async def load(self, *, previous=False, startup=False):
         if previous:
             for z, value in HALLS.items():
                 self.h.set(f"input_number.{z}_last_comfort", str(value))
-        await load_profile(self.h, extra_rows=schedules(self.h, full=True), startup=startup)
+        # An enabled automation may still have failed to attach one trigger.
+        with self.assertNoLogs("homeassistant", level="ERROR"):
+            await load_profile(self.h, extra_rows=schedules(self.h, full=True), startup=startup)
         self.assertEqual(len(self.h.hass.states.async_all("automation")), 20)
 
     def state(self, name):
@@ -255,3 +276,25 @@ class ThermostatHouse(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.targets()[6], 29)
         self.assertEqual(self.targets()[1], 29)
         self.assertEqual(self.targets()[2], 30)
+
+    async def test_native_boost_deadline_reapplies_the_active_windows(self):
+        h = self.h
+        await self.load(previous=True)
+        await self.mode("Boost")
+        self.assertEqual(self.targets(), [17, 16.5, 22, 27, 23.5, 24, 22.5, 23])
+        # Advance only the simulated deadline. The actual HA time trigger
+        # must expire the mode, without manual invocation of the automation.
+        deadline = dt_util.utcnow().replace(microsecond=0) + timedelta(seconds=3)
+        h.set("input_text.boost_until_utc", deadline.isoformat())
+        self.set_deadline(deadline)
+        async with asyncio.timeout(8):
+            while self.state(MODE) == "Boost":
+                await asyncio.sleep(0.1)
+        await self.settle()
+        self.assertEqual(self.state(MODE), "Auto")
+        self.assertFalse(h.render(runtime.read(runtime.BOOST)["template"][0]["binary_sensor"][0]["state"]))
+        h.set("binary_sensor.kotel_boost_active", "off")
+        await asyncio.sleep(2.4)
+        await self.settle()
+        self.assertEqual(self.targets(), [15, 15, 21, 26, 22.5, 23, 21.5, 22])
+        self.assertFalse(any(c[2]["temperature"] >= 29 for c in h.writes()))
