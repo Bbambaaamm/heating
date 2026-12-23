@@ -1,0 +1,17 @@
+automation:
+  - id: heating_auto_apply_on
+    alias: "Auto: ukončení okamžitého Boostu"
+    mode: restart
+    trigger:
+      - trigger: state
+        entity_id: input_select.topny_rezim
+        from: Eco
+        to: Auto
+    condition:
+      - condition: state
+        entity_id: input_boolean.boost_now
+        state: "on"
+    action:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.boost_now

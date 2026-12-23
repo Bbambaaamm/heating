@@ -1,0 +1,74 @@
+# =====================================================================
+# Soubor   : heating/control/mode_boost.yaml
+# Modul    : Topení – řízení
+# Účel     : Řídicí automatizace topného systému (režimy, watchdog, fail-safe, kotel)
+# Autor    : Michal
+# Poslední úprava : 2026-04-10
+# Poznámka : YAML syntaxe podle HA 2024.10 (trigger / condition / action)
+# =====================================================================
+
+template:
+  - binary_sensor:
+      # -----------------------------------------------------------------
+      # SENSOR: Boost aktivní? (režim Boost / tlačítko / čas boost_until)
+      # Logika:
+      # - dostupný jen pokud jsou dostupné všechny vstupy
+      # - ON pokud je režim Boost, tlačítko ON nebo boost_until v budoucnu
+      # -----------------------------------------------------------------
+      - name: "kotel_boost_active"
+        unique_id: kotel_boost_active
+        device_class: heat
+
+        # Senzor je dostupný až když jsou dostupné všechny vstupy
+        availability: >-
+          {{ states('input_select.topny_rezim') not in ['unknown','unavailable','']
+             and states('input_boolean.boost_now') not in ['unknown','unavailable','']
+             and states('input_datetime.boost_until') not in ['unknown','unavailable',''] }}
+
+        # ON když: režim Boost, tlačítko ON, nebo boost_until v budoucnu
+        state: >-
+          {% set mode = states('input_select.topny_rezim') %}
+          {% set mode_boost = (mode == 'Boost') %}
+          {% set btn = is_state('input_boolean.boost_now','on') %}
+          {% set until_raw = states('input_datetime.boost_until') %}
+          {% set until_ok = until_raw not in ['unknown', 'unavailable', ''] %}
+          {% set uts = as_timestamp(states('input_text.boost_until_utc'), default=state_attr('input_datetime.boost_until', 'timestamp') | float(0)) %}
+          {{ mode_boost or btn or (until_ok and now().timestamp() < uts) }}
+
+        attributes:
+          until: "{{ states('input_datetime.boost_until') }}"
+          remaining_min: >-
+            {% set uts = as_timestamp(states('input_text.boost_until_utc'), default=state_attr('input_datetime.boost_until', 'timestamp') | float(0)) %}
+            {% set rem = (uts - now().timestamp()) / 60 %}
+            {{ rem|round(0) if rem > 0 else 0 }}
+
+# =====================================================================
+# AUTOMATIZACE – BOOST LOGIKA
+# =====================================================================
+
+  - binary_sensor:
+
+      - name: "thermostat_room_boost"
+        unique_id: thermostat_room_boost
+        device_class: heat
+
+        availability: >-
+          {{ states('input_select.topny_rezim') not in ['unknown','unavailable','']
+             and states('input_boolean.boost_now') not in ['unknown','unavailable','']
+             and states('input_datetime.boost_until') not in ['unknown','unavailable',''] }}
+
+        state: >-
+          {% set mode = states('input_select.topny_rezim') %}
+          {% set mode_boost = (mode == 'Boost') %}
+          {% set btn = is_state('input_boolean.boost_now','on') %}
+          {% set until_raw = states('input_datetime.boost_until') %}
+          {% set until_ok = until_raw not in ['unknown', 'unavailable', ''] %}
+          {% set uts = as_timestamp(states('input_text.boost_until_utc'), default=state_attr('input_datetime.boost_until', 'timestamp') | float(0)) %}
+          {{ mode_boost or btn or (until_ok and now().timestamp() < uts) }}
+
+        attributes:
+          until: "{{ states('input_datetime.boost_until') }}"
+          remaining_min: >-
+            {% set uts = as_timestamp(states('input_text.boost_until_utc'), default=state_attr('input_datetime.boost_until', 'timestamp') | float(0)) %}
+            {% set rem = (uts - now().timestamp()) / 60 %}
+            {{ rem|round(0) if rem > 0 else 0 }}

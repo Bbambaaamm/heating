@@ -1,0 +1,48 @@
+# =====================================================================
+# Soubor   : heating/control/refactor_mode_schedule_override.yaml
+# Modul    : Topení – řízení
+# Účel     : Řídicí automatizace topného systému (režimy, watchdog, fail-safe, kotel)
+# Autor    : Michal
+# Poslední úprava : 2026-04-10
+# Poznámka : YAML syntaxe podle HA 2024.10 (trigger / condition / action)
+# =====================================================================
+
+input_boolean:
+  heating_central_dispatch_enable:
+    name: "Heating – central dispatch enable"
+    icon: mdi:source-branch-check
+    # Obnovit poslední volbu centrálního / záložního řízení.
+  heating_startup_reconcile_guard:
+    name: "Heating – startup reconcile guard"
+    icon: mdi:shield-sync
+    initial: false
+
+template:
+  - sensor:
+      - name: heating_global_intent
+        unique_id: heating_global_intent
+        state: >-
+          {% set mode = states('input_select.topny_rezim') %}
+          {% if mode == 'Off' %}off
+          {% elif is_state('binary_sensor.kotel_boost_active', 'on') %}boost
+          {% elif mode == 'Eco' %}eco
+          {% else %}auto
+          {% endif %}
+
+  - binary_sensor:
+      - name: heating_dispatch_inputs_available
+        unique_id: heating_dispatch_inputs_available
+        device_class: connectivity
+        state: >-
+          {% set required = [
+            'input_select.topny_rezim',
+            'input_boolean.topny_system_enable',
+            'input_number.eco_temp_default',
+            'input_number.boost_comfort_offset_c',
+            'binary_sensor.kotel_boost_active'
+          ] %}
+          {{ required
+             | map('states')
+             | select('in', ['unknown', 'unavailable', ''])
+             | list
+             | count == 0 }}

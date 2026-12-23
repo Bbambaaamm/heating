@@ -1,0 +1,84 @@
+# =====================================================================
+# Soubor   : heating/control/watchdog_manual_override.yaml
+# Modul    : Topení – řízení
+# Účel     : Řídicí automatizace topného systému (režimy, watchdog, fail-safe, kotel)
+# Autor    : Michal
+# Poslední úprava : 2026-04-10
+# Poznámka : YAML syntaxe podle HA 2024.10 (trigger / condition / action)
+# =====================================================================
+
+automation:
+  - id: heating_manual_override_record_started
+    alias: "Topení – uložit začátek manuálního override"
+    mode: queued
+    max: 16
+    trigger:
+      - trigger: state
+        entity_id:
+          - input_boolean.sklep_michal_manual_override
+          - input_boolean.prizemi_michal_manual_override
+          - input_boolean.prizemi_chodba_zachod_manual_override
+          - input_boolean.1p_jidelna_manual_override
+          - input_boolean.1p_kuchyn_manual_override
+          - input_boolean.1p_koupelna_manual_override
+          - input_boolean.1p_chodba_manual_override
+          - input_boolean.2p_mama_manual_override
+        from: "off"
+        to: "on"
+    action:
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ trigger.entity_id | replace('input_boolean.', 'input_text.') ~ '_started' }}"
+        data:
+          value: "{{ trigger.to_state.last_changed.isoformat() }}"
+
+  - id: heating_watchdog_manual_override_12h_warning
+    alias: "Heating Watchdog – manuální override > 12h (varování)"
+    description: >
+      Každou hodinu zkontroluje všechny *_manual_override helpery. Pokud je override
+      zapnutý déle než 12 hodin (a zatím méně než 24 hodin), odešle preventivní varování.
+    mode: single
+
+    trigger:
+      - trigger: time_pattern
+        minutes: "0"
+
+    action:
+      - repeat:
+          for_each:
+            - input_boolean.sklep_michal_manual_override
+            - input_boolean.prizemi_michal_manual_override
+            - input_boolean.prizemi_chodba_zachod_manual_override
+            - input_boolean.1p_jidelna_manual_override
+            - input_boolean.1p_kuchyn_manual_override
+            - input_boolean.1p_koupelna_manual_override
+            - input_boolean.1p_chodba_manual_override
+            - input_boolean.2p_mama_manual_override
+          sequence:
+            - variables:
+                age_h: >-
+                  {% set started = states(repeat.item | replace('input_boolean.', 'input_text.') ~ '_started') %}
+                  {{ (as_timestamp(now()) - as_timestamp(started, as_timestamp(states[repeat.item].last_changed))) / 3600 }}
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: >
+                        {{ is_state(repeat.item, 'on')
+                           and age_h | float(0) >= 12
+                           and age_h | float(0) < 24 }}
+                  sequence:
+                    - action: persistent_notification.create
+                      data:
+                        notification_id: "heating_watchdog_manual_override_warn_{{ repeat.item | replace('.', '_') }}"
+                        title: "Heating Watchdog – manuální override"
+                        message: >-
+                          ⚠️ Zóna {{ state_attr(repeat.item, 'friendly_name') or repeat.item }}
+                          je v manuálním override přibližně {{ age_h }} h.
+                          Po 24 h bude override vypnut při nejbližší hodinové kontrole.
+                    - action: logbook.log
+                      data:
+                        name: "Heating Watchdog"
+                        message: >-
+                          Preventivní varování: {{ state_attr(repeat.item, 'friendly_name') or repeat.item }}
+                          je v manuálu cca {{ age_h }} h.
+                        entity_id: "{{ repeat.item }}"
