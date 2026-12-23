@@ -3,12 +3,14 @@
 # Modul    : Topení – řízení
 # Účel     : Řídicí automatizace topného systému (režimy, watchdog, fail-safe, kotel)
 # Autor    : Michal
-# Poslední úprava : 2026-04-10
+# Návrh opravy dostupnosti 2026-12-23, bez nasazení
 # Poznámka : YAML syntaxe podle HA 2024.10 (trigger / condition / action)
 # =====================================================================
 
 # Parametry watchdogu:
-# - alive timeout: 180 minut (hlavice musí aspoň jednou aktualizovat entitu)
+# - Limit 180 minut se vztahuje na zápis platného stavu termostatu do HA.
+# - Čas zápisu do HA není časem rádiového rámce ani důkazem pohybu motoru.
+# - LQI je doplňkový údaj. Rozhodnutí o dostupnosti na něm nezávisí.
 # - warning: problém trvá >= 10 minut
 # - periodic repeat: každých 10 minut při trvání problému
 # - escalation: >= 2 unhealthy hlavice po dobu 30 minut => pouze diagnostická eskalace (bez zásahu do režimu)
@@ -31,72 +33,88 @@ template:
         device_class: connectivity
         state: >-
           {% set e = states['climate.sklep_michal'] %}
-          {% set ts = as_timestamp(e.last_updated) if e is not none else 0 %}
-          {{ states('climate.sklep_michal') not in ['unknown', 'unavailable', '']
-             and (as_timestamp(now()) - ts) <= 10800 }}
+          {% set ts = as_timestamp(e.last_reported, none) if e is defined and e is not none and e.last_reported is defined else none %}
+          {% set t = as_timestamp(now()) %}
+          {{ e is defined and e is not none and e.state not in ['unknown', 'unavailable', '', none]
+             and not (e.attributes.get('restored', false) | bool(true))
+             and ts is not none and ts > 0 and 0 <= t - ts <= 10800 }}
 
       - name: "heating_valve_prizemi_michal_alive"
         unique_id: heating_valve_prizemi_michal_alive
         device_class: connectivity
         state: >-
           {% set e = states['climate.prizemi_michal'] %}
-          {% set ts = as_timestamp(e.last_updated) if e is not none else 0 %}
-          {{ states('climate.prizemi_michal') not in ['unknown', 'unavailable', '']
-             and (as_timestamp(now()) - ts) <= 10800 }}
+          {% set ts = as_timestamp(e.last_reported, none) if e is defined and e is not none and e.last_reported is defined else none %}
+          {% set t = as_timestamp(now()) %}
+          {{ e is defined and e is not none and e.state not in ['unknown', 'unavailable', '', none]
+             and not (e.attributes.get('restored', false) | bool(true))
+             and ts is not none and ts > 0 and 0 <= t - ts <= 10800 }}
 
       - name: "heating_valve_prizemi_chodba_zachod_alive"
         unique_id: heating_valve_prizemi_chodba_zachod_alive
         device_class: connectivity
         state: >-
           {% set e = states['climate.prizemi_chodba_zachod'] %}
-          {% set ts = as_timestamp(e.last_updated) if e is not none else 0 %}
-          {{ states('climate.prizemi_chodba_zachod') not in ['unknown', 'unavailable', '']
-             and (as_timestamp(now()) - ts) <= 10800 }}
+          {% set ts = as_timestamp(e.last_reported, none) if e is defined and e is not none and e.last_reported is defined else none %}
+          {% set t = as_timestamp(now()) %}
+          {{ e is defined and e is not none and e.state not in ['unknown', 'unavailable', '', none]
+             and not (e.attributes.get('restored', false) | bool(true))
+             and ts is not none and ts > 0 and 0 <= t - ts <= 10800 }}
 
       - name: "heating_valve_1p_jidelna_alive"
         unique_id: heating_valve_1p_jidelna_alive
         device_class: connectivity
         state: >-
           {% set e = states['climate.1p_jidelna'] %}
-          {% set ts = as_timestamp(e.last_updated) if e is not none else 0 %}
-          {{ states('climate.1p_jidelna') not in ['unknown', 'unavailable', '']
-             and (as_timestamp(now()) - ts) <= 10800 }}
+          {% set ts = as_timestamp(e.last_reported, none) if e is defined and e is not none and e.last_reported is defined else none %}
+          {% set t = as_timestamp(now()) %}
+          {{ e is defined and e is not none and e.state not in ['unknown', 'unavailable', '', none]
+             and not (e.attributes.get('restored', false) | bool(true))
+             and ts is not none and ts > 0 and 0 <= t - ts <= 10800 }}
 
       - name: "heating_valve_1p_kuchyn_alive"
         unique_id: heating_valve_1p_kuchyn_alive
         device_class: connectivity
         state: >-
           {% set e = states['climate.1p_kuchyn'] %}
-          {% set ts = as_timestamp(e.last_updated) if e is not none else 0 %}
-          {{ states('climate.1p_kuchyn') not in ['unknown', 'unavailable', '']
-             and (as_timestamp(now()) - ts) <= 10800 }}
+          {% set ts = as_timestamp(e.last_reported, none) if e is defined and e is not none and e.last_reported is defined else none %}
+          {% set t = as_timestamp(now()) %}
+          {{ e is defined and e is not none and e.state not in ['unknown', 'unavailable', '', none]
+             and not (e.attributes.get('restored', false) | bool(true))
+             and ts is not none and ts > 0 and 0 <= t - ts <= 10800 }}
 
       - name: "heating_valve_1p_koupelna_alive"
         unique_id: heating_valve_1p_koupelna_alive
         device_class: connectivity
         state: >-
           {% set e = states['climate.1p_koupelna'] %}
-          {% set ts = as_timestamp(e.last_updated) if e is not none else 0 %}
-          {{ states('climate.1p_koupelna') not in ['unknown', 'unavailable', '']
-             and (as_timestamp(now()) - ts) <= 10800 }}
+          {% set ts = as_timestamp(e.last_reported, none) if e is defined and e is not none and e.last_reported is defined else none %}
+          {% set t = as_timestamp(now()) %}
+          {{ e is defined and e is not none and e.state not in ['unknown', 'unavailable', '', none]
+             and not (e.attributes.get('restored', false) | bool(true))
+             and ts is not none and ts > 0 and 0 <= t - ts <= 10800 }}
 
       - name: "heating_valve_1p_chodba_alive"
         unique_id: heating_valve_1p_chodba_alive
         device_class: connectivity
         state: >-
           {% set e = states['climate.1p_chodba'] %}
-          {% set ts = as_timestamp(e.last_updated) if e is not none else 0 %}
-          {{ states('climate.1p_chodba') not in ['unknown', 'unavailable', '']
-             and (as_timestamp(now()) - ts) <= 10800 }}
+          {% set ts = as_timestamp(e.last_reported, none) if e is defined and e is not none and e.last_reported is defined else none %}
+          {% set t = as_timestamp(now()) %}
+          {{ e is defined and e is not none and e.state not in ['unknown', 'unavailable', '', none]
+             and not (e.attributes.get('restored', false) | bool(true))
+             and ts is not none and ts > 0 and 0 <= t - ts <= 10800 }}
 
       - name: "heating_valve_2p_mama_alive"
         unique_id: heating_valve_2p_mama_alive
         device_class: connectivity
         state: >-
           {% set e = states['climate.2p_mama'] %}
-          {% set ts = as_timestamp(e.last_updated) if e is not none else 0 %}
-          {{ states('climate.2p_mama') not in ['unknown', 'unavailable', '']
-             and (as_timestamp(now()) - ts) <= 10800 }}
+          {% set ts = as_timestamp(e.last_reported, none) if e is defined and e is not none and e.last_reported is defined else none %}
+          {% set t = as_timestamp(now()) %}
+          {{ e is defined and e is not none and e.state not in ['unknown', 'unavailable', '', none]
+             and not (e.attributes.get('restored', false) | bool(true))
+             and ts is not none and ts > 0 and 0 <= t - ts <= 10800 }}
 
       - name: "heating_valves_all_healthy"
         unique_id: heating_valves_all_healthy
@@ -125,7 +143,7 @@ template:
             'binary_sensor.heating_valve_1p_chodba_alive',
             'binary_sensor.heating_valve_2p_mama_alive'
           ] %}
-          {{ lst | map('states') | select('eq', 'off') | list | count }}
+          {{ lst | map('states') | reject('eq', 'on') | list | count }}
         attributes:
           unhealthy_entities: >-
             {% set pairs = [
@@ -142,50 +160,57 @@ template:
             {% for p in pairs %}
               {% set label = p[0] %}
               {% set alive = p[1] %}
-              {% if is_state(alive, 'off') %}
+              {% if not is_state(alive, 'on') %}
                 {% set climate = alive | replace('binary_sensor.heating_valve_', 'climate.') | replace('_alive', '') %}
                 {% set zone_id = climate | replace('climate.', '') %}
                 {% set climate_state = states(climate) %}
-                {% set climate_obj = states[climate] if states[climate] is defined else none %}
-                {% set climate_last_updated = climate_obj.last_updated if climate_obj is not none else none %}
-                {% set age_seconds = (as_timestamp(now()) - as_timestamp(climate_last_updated, default=0)) if climate_last_updated is not none else none %}
-                {% set age_minutes = ((age_seconds / 60) | round(1)) if age_seconds is not none else none %}
-                {% set lqi_entity = 'sensor.' ~ zone_id ~ '_lqi_6' %}
+                {% set climate_obj = states[climate] | default(none) %}
+                {% set alive_obj = states[alive] | default(none) %}
+                {% set climate_last_updated = climate_obj.last_updated | default(none) if climate_obj is not none else none %}
+                {% set report = climate_obj.last_reported | default(none) if climate_obj is not none else none %}
+                {% set ts = as_timestamp(report, none) %}
+                {% set t = as_timestamp(now()) %}
+                {% set age_seconds = t - ts if ts is not none and ts > 0 and ts <= t else none %}
+                {% set age_minutes = (age_seconds / 60) | round(1) if age_seconds is not none else none %}
+                {% set dev = device_id(climate) %}
+                {% set lqi_ids = device_entities(dev) | select('match', '^sensor[.].*_lqi(_[0-9]+)?$') | list if dev else [] %}
+                {% set lqi_entity = lqi_ids[0] if lqi_ids | count == 1 else none %}
                 {% set battery_entity = 'sensor.' ~ zone_id ~ '_baterie' %}
                 {% set ts_entity = 'sensor.' ~ zone_id ~ '_casove_razitko' %}
                 {% set software_error_entity = 'sensor.' ~ zone_id ~ '_chyba_softwaru' %}
                 {% set window_entity = 'sensor.' ~ zone_id ~ '_detekovano_otevrene_okno' %}
                 {% set required_heat_entity = 'binary_sensor.' ~ zone_id ~ '_potrebne_teplo' %}
-                {% set lqi = states(lqi_entity) %}
+                {% set lqi = states(lqi_entity) if lqi_entity else 'unknown' %}
                 {% set battery = states(battery_entity) %}
                 {% set ts_state = states(ts_entity) %}
                 {% set software_error = states(software_error_entity) %}
-                {% set battery_value = battery | float(default=-1) %}
-                {% set lqi_value = lqi | float(default=-1) %}
-                {% set reason = 'stale_update_over_180m' %}
-                {% set reason_detail = 'climate entity nebyla aktualizována déle než 180 min' %}
-                {% if climate_state in ['unknown', 'unavailable', ''] %}
-                  {% set reason = 'state_' ~ climate_state %}
-                  {% set reason_detail = 'climate state=' ~ climate_state ~ ' (entity není spolehlivě dostupná)' %}
-                {% elif lqi in ['unknown', 'unavailable', ''] %}
-                  {% set reason = 'missing_lqi' %}
-                  {% set reason_detail = 'LQI sensor je ' ~ lqi ~ ' (nelze určit kvalitu spojení)' %}
-                {% elif software_error not in ['unknown', 'unavailable', '', 'none', 'nothing', '0'] %}
-                  {% set reason = 'software_error_' ~ software_error %}
-                  {% set reason_detail = 'zařízení hlásí software_error=' ~ software_error %}
-                {% elif battery_value >= 0 and battery_value <= 15 %}
-                  {% set reason = 'low_battery' %}
-                  {% set reason_detail = 'baterie je nízká: ' ~ battery_value ~ '%' %}
-                {% elif lqi_value >= 0 and lqi_value <= 30 %}
-                  {% set reason = 'low_linkquality' %}
-                  {% set reason_detail = 'LQI je nízké: ' ~ lqi_value %}
+                {% set reason = 'status_unconfirmed' %}
+                {% set reason_detail = 'Kontrola dostupnosti dosud nepotvrdila platný stav.' %}
+                {% if climate_obj is none %}
+                  {% set reason = 'missing_climate' %}
+                  {% set reason_detail = 'Chybí entita termostatu.' %}
+                {% elif climate_state in ['unknown','unavailable','',none] %}
+                  {% set reason = 'state_' ~ (climate_state or 'empty') %}
+                  {% set reason_detail = 'Termostat nemá platný stav v HA.' %}
+                {% elif climate_obj.attributes.get('restored', false) | bool(true) %}
+                  {% set reason = 'restored_state' %}
+                  {% set reason_detail = 'HA má jen obnovený stav termostatu.' %}
+                {% elif age_seconds is none %}
+                  {% set reason = 'invalid_report_time' %}
+                  {% set reason_detail = 'Chybí platný čas posledního zápisu do HA.' %}
+                {% elif age_seconds > 10800 %}
+                  {% set reason = 'stale_report_over_180m' %}
+                  {% set reason_detail = 'Poslední zápis stavu termostatu do HA je starší než 180 minut.' %}
+                {% elif not is_state(alive,'off') %}
+                  {% set reason = 'invalid_health_sensor' %}
+                  {% set reason_detail = 'Chybí platný stav senzoru dostupnosti.' %}
                 {% endif %}
                 {% set out.items = out.items + [
                   {
                     'zone': label,
                     'alive_entity': alive,
                     'alive_state': states(alive),
-                    'last_changed': states[alive].last_changed|string,
+                    'last_changed': alive_obj.last_changed|string if alive_obj is not none else none,
                     'climate_entity': climate,
                     'climate_state': climate_state,
                     'climate_hvac_action': state_attr(climate, 'hvac_action'),
@@ -196,6 +221,8 @@ template:
                     'battery_state': battery,
                     'lqi_entity': lqi_entity,
                     'lqi_state': lqi,
+                    'lqi_candidates': lqi_ids | count,
+                    'lqi_last_updated': states[lqi_entity].last_updated|string if lqi_entity and has_value(lqi_entity) else none,
                     'timestamp_entity': ts_entity,
                     'timestamp_state': ts_state,
                     'software_error_entity': software_error_entity,
@@ -205,7 +232,9 @@ template:
                     'required_heat_entity': required_heat_entity,
                     'required_heat_state': states(required_heat_entity),
                     'climate_last_updated': climate_last_updated|string if climate_last_updated is not none else 'n/a',
+                    'climate_last_reported': report|string if report is not none else none,
                     'climate_age_minutes': age_minutes,
+                    'age_source': 'last_reported',
                     'timeout_minutes': 180,
                     'reason': reason,
                     'reason_detail': reason_detail
