@@ -87,7 +87,10 @@ class ReleaseRuntime(ThermostatFixture, unittest.IsolatedAsyncioTestCase):
         for key, value in [("binary_sensor.boiler_ww3wayvalve", "on"),
                            ("binary_sensor.boiler_wwcharging", "on"),
                            ("sensor.boiler_servicecodenumber", "2964"),
-                           ("sensor.system_bus_status", "disconnected")]:
+                           ("sensor.system_bus_status", "disconnected"),
+                           ("binary_sensor.heating_valve_1p_jidelna_alive", "off"),
+                           ("sensor.heating_valves_unhealthy_count", "1"),
+                           ("binary_sensor.heating_valves_all_healthy", "off")]:
             h.set(key, value)
             await self.settle()
         self.assertEqual(h.calls, before)

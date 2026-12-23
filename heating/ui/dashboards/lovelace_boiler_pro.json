@@ -25,7 +25,7 @@
     },
     {
       "type": "custom:mushroom-template-badge",
-      "content": "Ochrana",
+      "content": "Požadavky",
       "icon": "mdi:shield-home-outline",
       "color": "grey",
       "tap_action": {
