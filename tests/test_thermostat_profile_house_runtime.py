@@ -11,7 +11,7 @@ import unittest
 
 from homeassistant.core import Context
 import test_heating_runtime as runtime
-from thermostat_simulation import install_trvs, load_profile, schedules
+from thermostat_simulation import install_trvs, load_profile, schedules, trv_report
 
 MODE = "input_select.topny_rezim"
 SERVICE = "input_boolean.heating_service_mode"
@@ -196,3 +196,62 @@ class ThermostatHouse(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(float(self.state(f"input_number.{z}_last_comfort")), 29)
         await self.mode("Auto")
         self.assertEqual(self.targets(), [15, 15, 29, 26, 22.5, 23, 29, 22])
+
+    async def test_exposes_retry_after_support_ends_before_ack(self):
+        h = self.h
+        climate = "climate.1p_chodba"
+        h.set(SUPPORT, climate)
+        seen = []
+
+        async def late_report(call):
+            entity = call.data["entity_id"]
+            entity = entity[0] if isinstance(entity, list) else entity
+            seen.append((entity, self.state(SUPPORT), call.data["temperature"]))
+            if len(seen) == 1:
+                h.ignore_temperature_entity = climate
+                await h.service(call)
+                h.ignore_temperature_entity = None
+                h.set(SUPPORT, "none")
+                return
+            await trv_report(h, call)
+
+        h.hass.services.async_register("climate", "set_temperature", late_report)
+        await self.load(previous=True)
+        await self.settle("heating_reconcile_requested")
+        self.assertEqual(seen, [(climate, climate, 29), (climate, "none", 29)])
+        self.assertEqual(self.state(RELAY), "on")
+        self.assertEqual(self.targets(), [15] * 6 + [29, 15])
+        await self.settle("heating_reconcile_requested")
+        self.assertEqual(seen[-1], (climate, "none", 15))
+        self.assertEqual(self.state(RELAY), "off")
+        self.assertEqual(self.targets(), [15] * 8)
+
+    async def test_exposes_restore_target_difference_in_git(self):
+        # Only evaluate the target map. This test never runs a recovery action.
+        sequence = runtime.read("scripts.yaml")["heating_restore_schedule_after_service"]["sequence"]
+        expression = next(step["variables"]["targets"] for step in sequence
+                          if "targets" in step.get("variables", {}))
+        for mode, expected in [("Eco", 15), ("Auto", 29), ("Boost", 30)]:
+            self.h.set(MODE, mode)
+            self.h.set("binary_sensor.kotel_boost_active", "on" if mode == "Boost" else "off")
+            targets = self.h.render(expression)
+            self.assertCountEqual(targets, runtime.ZONES)
+            for zone in HALLS:
+                self.assertEqual(targets[zone], expected)
+        self.assertFalse(self.h.calls)
+
+    async def test_exposes_fallback_boost_with_missing_comfort_and_device_maximum(self):
+        h = self.h
+        h.set("input_boolean.heating_central_dispatch_enable", "off")
+        h.set(MODE, "Boost")
+        h.set("binary_sensor.kotel_boost_active", "on")
+        h.set("input_number.1p_chodba_last_comfort", "unavailable")
+        h.set("climate.1p_chodba", "heat", temperature=28, current_temperature=19,
+              min_temp=5, max_temp=35)
+        h.set("input_number.prizemi_michal_last_comfort", "29")
+        boost = runtime.automation(runtime.BOOST, "heating_boost_apply_comfort_on")
+        await h.run_automation(boost)
+        # 28 + 1 via the old reported setpoint, 29 + 1 capped by the device.
+        self.assertEqual(self.targets()[6], 29)
+        self.assertEqual(self.targets()[1], 29)
+        self.assertEqual(self.targets()[2], 30)

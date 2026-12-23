@@ -13,6 +13,8 @@
 | Stav hlavního povolení, uživatelského režimu, servisu, časovačů, oken, manuálů, Eco, Boost, komfortu a cílů všech osmi zón | Uložit i časy posledních změn a rozlišit přechodnou polohu ventilu od uživatelské volby. Nemanipulovat s příznaky obnovy nebo zámku. |
 | Čerstvou kompletní zálohu, její dostupnost mimo zařízení a použitelnost příslušného klíče pro obnovení | Ve výpisu 23. 12. je poslední dostupná automatická záloha z 22. 12. v 05:17 SEČ, HA 2026.12.2, zahrnuje nastavení a databázi. Předchází posledním změnám. Není ověřeným bodem návratu. Klíče a zálohy nepatří do Gitu. |
 
+**Záloha je samostatná překážka přechodu.** Správce záloh a `event.backup_automaticke_zalohovani` shodně hlásí neúspěšné nahrání (`upload_failed`). Dne 23. 12. 2026 začal pokus v 05:39:15 a skončil chybou v 05:39:55 SEČ. Poslední automatická záloha z 22. 12. byla dokončena v 06:11:01 SEČ. Příčina chyby nahrávání ani existence použitelné novější kopie mimo spravovaný seznam nejsou ověřeny. Před změnou ověřit úložiště, úspěšné dokončení nové zálohy i dostupnost jejího obsahu.
+
 Před případným přechodem ověřit obnovu kopie mimo provoz bez vazby na fyzické Zigbee, MQTT a relé. Zajistit místní dohled a možnost vrátit stav bez vzdáleného připojení. Ověřit, že není aktivní závada, servis, zahájená obnova ani čekající zásah. Při problému přechod zastavit. Vlastník již potvrdil kontrolu hydrauliky a zapojení technikem. Vestavěné ochrany, fyzické bezpečnostní obvody a servisní parametry Bosch se nemění.
 
 ## 2. Uzavřít návrh před přechodem
@@ -22,6 +24,15 @@ Před případným přechodem ověřit obnovu kopie mimo provoz bez vazby na fyz
 - Zachovat funkci uživatelského vypnutí a servisu. Oddělit ji od změn komfortu a od automatického nastavování 29 °C. Rozvrhy, časová okna, Eco, Boost, manuál, omezení zařízení a měření místností mají zůstat funkční. Nepřenášet staré pomocné hodnoty bez ověření jejich významu.
 - Pro obě chodby ověřit skutečně požadovaný komfort i chování Boost. Historie ukazuje předchozích 21 a 21,5 °C. To samo nepotvrzuje požadované nastavení. Ověřit i případ ztráty spojení během dočasného cíle, návratu s tímto cílem a pozdního potvrzení. Opakované uložení dočasného cíle do komfortu je důvod nepokračovat.
 - Zkontrolovat rozdíly přesného znění živých šablon vůči GitHubu, sestavit jednu konzistentní verzi, ověřit ji v izolovaném HA a zachovat přehled změn včetně návratu. Nevydávat testy samotného termostatu za ověření celé instalace.
+
+### Kontrolní seznam pro jednotlivé části
+
+| Část | Stav požadovaný pro přechod | Co porovnat při návratu |
+|---|---|---|
+| `heating_thermostat_room_request_188` a ostatní vlastníci kontaktu | Jeden vlastník běžných povelů. Přezkoumat osm aktivních přímých automatizací, oba skripty v inventuře a chování při načtení. Žádné souběžné řízení. | Obnovit přesný seznam a zapnutí z okamžiku před přechodem, ověřit nepřítomnost nového vlastníka v původním provozu. |
+| Osm požadavků, hlavní povolení, režim a servis | Ověřit původ všech vstupů a oddělení od diagnostiky. Žádná skrytá změna hlavního povolení nebo návratu po startu. | Původní zdroje, názvy, skupiny, vazby, časovače a stav servisu. |
+| Osm zón a 23 pravidel Scheduleru | Ověřit přiřazení, teplotní meze, účinná okna, ruční výjimky a Boost. Vyřešit zápis dočasných cílů i opakování starého povelu. | Ověřit cíle vůči právě platnému oknu, stav před a po výpadku, případnou chybnou paměť oddělit od uživatelské volby. |
+| Původní V4.1, obnova, servis a starší pravidla | Uzavřít rozdíly Git a HA, oprávnění k zápisům a vazby při restartu. Testy nad odděleným profilem neprokazují shodu původního systému. | Obnovit odpovídající sadu včetně příznaků zapnutí. Při rozporu služby, otisku nebo fyzické polohy nepokračovat. |
 
 ## 3. Přejímací zkoušky v simulaci
 
