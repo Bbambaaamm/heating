@@ -66,6 +66,15 @@ class IndependentHouse(ThermostatFixture, unittest.IsolatedAsyncioTestCase):
         for row in self.h.hass.states.async_all("automation"):
             self.assertEqual(row.state, "on", row.entity_id)
 
+    async def settle(self, event=None):
+        await super().settle(event)
+        # Core 2026.5 may return while callbacks from a nested TRV →
+        # demand → relay → acknowledgement chain are still queued.
+        # Drain those tasks without changing inputs or firing extra events.
+        for _ in range(3):
+            await asyncio.sleep(0.01)
+            await super().settle()
+
     async def refresh_boost(self):
         src = self.packages["room_boost"]["template"][0]["binary_sensor"][0]
         self.assertTrue(self.h.render(src["availability"]))
@@ -116,8 +125,8 @@ class IndependentHouse(ThermostatFixture, unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(self.targets(), [15] * 8, entity)
             await self.settle("heating_reconcile_requested")
             self.assertEqual(h.calls, before)
-            self.assertEqual(times, {e.entity_id: e.attributes.get("last_triggered")
-                                     for e in h.hass.states.async_all("automation")})
+            for e in h.hass.states.async_all("automation"):
+                self.assertEqual(times[e.entity_id], e.attributes.get("last_triggered"), e.entity_id)
         self.assertEqual(self.state(MASTER), "on")
         self.assertEqual(self.state(SERVICE), "off")
         self.assertEqual(self.state(MODE), "Eco")
@@ -170,11 +179,13 @@ class IndependentHouse(ThermostatFixture, unittest.IsolatedAsyncioTestCase):
         await self.load(previous=True)
         h.set(WINDOWS, "ready", active_helpers=[])
         await self.mode("Auto")
+        h.calls.clear()
         head = "climate.1p_chodba"
         attrs = dict(h.hass.states.get(head).attributes, temperature=22)
         h.hass.states.async_set(head, "heat", attrs, context=Context())
         await self.settle()
         self.assertEqual(float(self.state("input_number.1p_chodba_last_comfort")), 22)
+        self.assertFalse(h.writes(), "No transient old or Eco command during manual edit")
         manual = "input_boolean.1p_chodba_manual_override"
         self.assertEqual(self.state(manual), "on")
         h.set(WINDOWS, "ready", active_helpers=["input_boolean.1p_jidelna_schedule_active"])
@@ -270,4 +281,76 @@ class IndependentHouse(ThermostatFixture, unittest.IsolatedAsyncioTestCase):
         await self.refresh_boost()
         self.assertEqual(self.state(MODE), "Auto")
         self.assertEqual(self.targets(), [15, 15, 21, 26, 22.5, 23, 21.5, 22])
+        self.no_high_writes()
+
+    async def test_old_untagged_comfort_or_boost_cannot_reopen_manual(self):
+        h = self.h
+        h.set(WINDOWS, "ready", active_helpers=[])
+        await self.load(previous=True)
+        await self.mode("Auto")
+        head = "climate.1p_chodba"
+        for value in (21.5, 22.5):
+            attrs = dict(h.hass.states.get(head).attributes, temperature=value)
+            h.hass.states.async_set(head, "heat", attrs, context=Context())
+            await self.settle()
+            self.assertEqual(self.state("input_boolean.1p_chodba_manual_override"), "off")
+            self.assertFalse(h.writes("input_number", "set_value"))
+            await self.settle("automation_reloaded")
+            self.assertEqual(self.targets(), [15] * 8)
+
+    async def test_newer_comfort_wins_during_manual_capture(self):
+        h = self.h
+        h.set(WINDOWS, "ready", active_helpers=[])
+        await self.load(previous=True)
+        await self.mode("Auto")
+        head = "climate.1p_chodba"
+        helper = "input_number.1p_chodba_last_comfort"
+
+        async def operator_edited_while_waiting(call):
+            await h.service(call)
+            h.set(helper, "20")
+
+        h.hass.services.async_register("input_select", "select_option", operator_edited_while_waiting)
+        h.hass.states.async_set(head, "heat", dict(h.hass.states.get(head).attributes, temperature=22),
+                                context=Context())
+        await self.settle()
+        self.assertEqual(float(self.state(helper)), 20)
+        self.assertEqual(self.state("input_boolean.1p_chodba_manual_override"), "off")
+        self.assertEqual(self.targets(), [15] * 8)
+
+    async def test_unacknowledged_zone_retries_once_without_support_or_flow(self):
+        h = self.h
+        h.set(WINDOWS, "ready", active_helpers=["input_boolean.1p_chodba_schedule_active"])
+        seen = []
+
+        async def lost_first(call):
+            seen.append(call.data["temperature"])
+            if len(seen) == 1:
+                h.set(SUPPORT, "climate.1p_chodba")
+                h.set(FLOW, "NORMAL")
+                h.set("binary_sensor.boiler_ww3wayvalve", "on")
+                return
+            await trv_report(h, call)
+
+        h.hass.services.async_register("climate", "set_temperature", lost_first)
+        await self.load(previous=True)
+        h.set(MODE, "Auto")
+        await self.settle()
+        self.assertEqual(seen, [21.5, 21.5])
+        self.assertEqual(self.targets(), [15] * 6 + [21.5, 15])
+        self.assertEqual(self.state(RELAY), "on")
+
+    async def test_timed_manual_and_disabled_calendar(self):
+        h = self.h
+        await self.load(previous=True)
+        h.set("timer.1p_chodba_manual_override", "active")
+        h.set("input_boolean.1p_chodba_manual_override", "on")
+        await self.settle()
+        self.assertEqual(self.targets()[6], 21.5)
+        h.set("timer.1p_chodba_manual_override", "idle")
+        await self.settle()
+        self.assertEqual(self.targets()[6], 15)
+        h.set("input_boolean.schedule_enable_1p_chodba", "off")
+        await self.mode("Boost")
+        self.assertEqual(self.targets()[6], 15)
         self.no_high_writes()

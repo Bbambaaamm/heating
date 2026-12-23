@@ -4,7 +4,11 @@ template:
   - sensor:
       - name: thermostat_room_windows
         unique_id: thermostat_room_windows
-        state: "ready"
+        # No ready→ready edge while the Scheduler registry is still empty.
+        state: >-
+          {% set sources = integration_entities('scheduler') | select('match', '^switch[.]') | list %}
+          {% set enabled = expand(sources) | rejectattr('state','in',['unknown','unavailable']) | list %}
+          {{ 'ready' if enabled | count > 0 else 'waiting' }}
         attributes:
           # Scheduler computes weekdays, dates, midnight and DST. Its switch being
           # ON means enabled, NOT that a comfort interval is currently active.

@@ -87,6 +87,10 @@ automation:
              and is_number(states('input_number.eco_temp_default')) }}
       - variables:
           rooms: [sklep_michal, prizemi_michal, prizemi_chodba_zachod, 1p_jidelna, 1p_kuchyn, 1p_koupelna, 1p_chodba, 2p_mama]
+      # Coalesce the helper writes of a single manual edit. No delay is
+      # added to the separate contact automation.
+      - delay:
+          milliseconds: 180
       - repeat:
           count: 2
           sequence:
@@ -185,8 +189,9 @@ automation:
               then:
                 - stop: "Cíle potvrzeny"
 
-  # Record a local adjustment before reconciliation. A reconnect, an echo
-  # of an automatic command or an old high report never becomes comfort.
+  # Do not mistake reconnection or a high untagged report for a knob turn.
+  # A bare report equal to the last comfort or Boost is ambiguous. Explicit
+  # user changes and direct comfort/manual controls remain available.
   - id: thermostat_188_manual_room_edit
     alias: "Termostat – ruční změna v místnosti"
     mode: queued
@@ -210,6 +215,8 @@ automation:
           head: "{{ trigger.entity_id }}"
           zone: "{{ trigger.entity_id.split('.')[1] }}"
           report: "{{ trigger.to_state.attributes.temperature | float }}"
+      - condition: template
+        value_template: *enabled
       - variables: *room_policy
       - condition: template
         value_template: >-
@@ -219,26 +226,47 @@ automation:
              and low <= report <= high and report >= eco + 0.2
              and (report < threshold or (not hall and trigger.to_state.context.user_id is not none))
              and target is number and (report - target) | abs > 0.1
-             and has_value(comfort_id) }}
-      - if:
-          - condition: template
-            value_template: "{{ mode_now == 'Auto' and not in_window and not override }}"
-        then:
-          - service: input_select.select_option
-            target:
-              entity_id: "{{ kind }}"
-            data:
-              option: "Do další změny rozvrhu"
-          - service: timer.cancel
-            target:
-              entity_id: "{{ timer_id }}"
-          - service: input_boolean.turn_on
-            target:
-              entity_id: "{{ manual }}"
-      - condition: template
-        value_template: *enabled
+             and has_value(comfort_id)
+             and states[comfort_id].last_changed <= trigger.to_state.last_updated
+             and (trigger.to_state.context.user_id is not none or comfort is none
+                  or ((report - comfort) | abs > 0.1 and (report - comfort - offset) | abs > 0.1)) }}
       - service: input_number.set_value
         target:
           entity_id: "{{ comfort_id }}"
         data:
           value: "{{ report }}"
+      - condition: template
+        value_template: *enabled
+      - if:
+          - condition: template
+            value_template: "{{ mode_now == 'Auto' and not in_window and not override }}"
+        then:
+          - condition: template
+            value_template: &same_edit >-
+              {{ is_state('input_select.topny_rezim', 'Auto')
+                 and is_state('binary_sensor.thermostat_room_boost', 'off')
+                 and is_state('input_boolean.schedule_enable_' ~ zone, 'on')
+                 and is_state('sensor.thermostat_room_windows', 'ready')
+                 and window not in (state_attr('sensor.thermostat_room_windows', 'active_helpers') or [])
+                 and states(comfort_id) | float(default=none) == report
+                 and is_state(head, 'heat') and state_attr(head,'temperature') | float(default=none) == report
+                 and has_value(manual) and states[manual].last_changed <= trigger.to_state.last_updated }}
+          - service: input_select.select_option
+            target:
+              entity_id: "{{ kind }}"
+            data:
+              option: "Do další změny rozvrhu"
+          - condition: template
+            value_template: *enabled
+          - condition: template
+            value_template: *same_edit
+          - service: timer.cancel
+            target:
+              entity_id: "{{ timer_id }}"
+          - condition: template
+            value_template: *enabled
+          - condition: template
+            value_template: *same_edit
+          - service: input_boolean.turn_on
+            target:
+              entity_id: "{{ manual }}"
